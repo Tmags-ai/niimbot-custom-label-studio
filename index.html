@@ -60,11 +60,11 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <div class="grid">
 <div><label for="vialMass">Vial amount (mg)</label><input id="vialMass" type="number" min="0" step="any"></div>
 <div><label for="vialVolume">Final vial volume (mL)</label><input id="vialVolume" type="number" min="0" step="any"></div>
-<div><label for="vialTarget">Target amount (mg, optional)</label><input id="vialTarget" type="number" min="0" step="any"></div>
+<div><label for="vialTarget">Target amount (optional)</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget" type="number" min="0" step="any"><select id="vialTargetUnit" aria-label="Target amount (optional) unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
 </div>
-<div id="vialTarget2Control" hidden><label for="vialTarget2">Second target amount (mg)</label><input id="vialTarget2" type="number" min="0" step="any"></div>
-<div id="vialTarget3Control" hidden><label for="vialTarget3">Third target amount (mg)</label><input id="vialTarget3" type="number" min="0" step="any"></div>
-<div id="vialTarget4Control" hidden><label for="vialTarget4">Fourth target amount (mg)</label><input id="vialTarget4" type="number" min="0" step="any"></div>
+<div id="vialTarget2Control" hidden><label for="vialTarget2">Second target amount</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget2" type="number" min="0" step="any"><select id="vialTarget2Unit" aria-label="Second target amount unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
+<div id="vialTarget3Control" hidden><label for="vialTarget3">Third target amount</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget3" type="number" min="0" step="any"><select id="vialTarget3Unit" aria-label="Third target amount unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
+<div id="vialTarget4Control" hidden><label for="vialTarget4">Fourth target amount</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget4" type="number" min="0" step="any"><select id="vialTarget4Unit" aria-label="Fourth target amount unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
 <p id="vialResult" role="status" class="hint"></p>
 <fieldset style="margin:10px 0;border:1px solid #41516c;border-radius:8px">
 <legend>Show on label</legend>
@@ -937,7 +937,8 @@ const vialProtocolRows=[1,2,3,4].map(row=>['vialProtocolMg'+row,'vialProtocolWee
 const vialExtraTargets=[[2,'Second'],[3,'Third'],[4,'Fourth']];
 const vialInputIds=['vialMass','vialVolume','vialTarget',...vialExtraTargets.map(([i])=>'vialTarget'+i),...vialProtocolRows.flat()];
 const vialVisibilityIds=['vialShowConcentration','vialShowConversion','vialShowProtocol'];
-const vialControls=[...vialInputIds,...vialVisibilityIds,'vialProtocolEnabled'];
+const vialTargetUnitIds=['vialTargetUnit',...vialExtraTargets.map(([i])=>'vialTarget'+i+'Unit')];
+const vialControls=[...vialInputIds,...vialTargetUnitIds,...vialVisibilityIds,'vialProtocolEnabled'];
 const vialLayerTypes=[['concentration','Concentration'],['sample','U-100 conversion'],...vialExtraTargets.map(([i,name])=>['sample'+i,name+' U-100 conversion']),['vialVolumeText','Vial volume'],['vialSummary','Vial amount and volume'],['vialAmount','Vial amount'],['vialConversionWithVolume','Conversion and vial volume'],['protocol','Protocol']];
 function isVialLayer(layer){
  return layer.type==='text'&&vialLayerTypes.some(([field])=>field===layer.vialField);
@@ -952,7 +953,7 @@ function layerVisible(layer){
 }
 function vialInputs(){
  return {
-  ...Object.fromEntries(vialInputIds.map(id=>[id,$(id).value])),
+  ...Object.fromEntries([...vialInputIds,...vialTargetUnitIds].map(id=>[id,$(id).value])),
   ...Object.fromEntries(vialVisibilityIds.map(id=>[id,$(id).checked])),
   protocolEnabled:$('vialProtocolEnabled').checked
  };
@@ -960,13 +961,16 @@ function vialInputs(){
 let lastVialInputs=vialInputs();
 function restoreVialInputs(values){
  for(const id of vialInputIds)$(id).value=values?.[id]??'';
+ for(const id of vialTargetUnitIds)$(id).value=values?.[id]==='mcg'?'mcg':'mg';
  $('vialProtocolEnabled').checked=values?.protocolEnabled===true;
  for(const id of vialVisibilityIds)$(id).checked=values?.[id]!==false;
  lastVialInputs=vialInputs();
  refreshVialCalc();
 }
-function calculateVial({vialMass,vialVolume,vialTarget}){
- const mass=Number(vialMass),volume=Number(vialVolume),target=Number(vialTarget);
+function calculateVial({vialMass,vialVolume,vialTarget,vialTargetUnit}){
+ const mass=Number(vialMass),volume=Number(vialVolume),amount=Number(vialTarget);
+ const unit=vialTargetUnit==='mcg'?'mcg':'mg';
+ const target=unit==='mcg'?amount/1000:amount;
  const concentration=mass/volume;
  const units=(target/concentration)*100;
  const format=value=>String(Number(value.toPrecision(6)));
@@ -976,7 +980,7 @@ function calculateVial({vialMass,vialVolume,vialTarget}){
  const exceedsCapacity=validTarget&&units>100+100*Number.EPSILON;
  return {
   concentration:validVial?'Concentration '+format(concentration)+' mg/mL':'',
-  sample:validTarget&&!exceedsCapacity?format(target)+' mg = '+format(units)+' units':'',
+  sample:validTarget&&!exceedsCapacity?format(amount)+' '+unit+' = '+format(units)+' units':'',
   capacityMessage:exceedsCapacity?format(units)+' units exceeds a 100-unit syringe’s capacity.':''
  };
 }
@@ -989,7 +993,7 @@ function calculateVialProtocol(inputs,concentration){
   const mg=Number(amount),weeks=Number(duration),stage=index+1;
   if(!Number.isFinite(mg)||mg<=0||!Number.isFinite(weeks)||weeks<=0)
    return {text:'',message:'Enter a positive amount and duration for stage '+stage+'.'};
-  const conversion=concentration?calculateVial({...inputs,vialTarget:mg}):null;
+  const conversion=concentration?calculateVial({...inputs,vialTarget:mg,vialTargetUnit:'mg'}):null;
   if(conversion&&!conversion.sample){
    warnings.push('Stage '+stage+': '+(conversion.capacityMessage||
     (mg>Number(inputs.vialMass)?'Amount exceeds the vial amount.':'Conversion is unavailable.')));
@@ -1005,7 +1009,7 @@ function vialLayerValues(inputs){
  const protocol=calculateVialProtocol(inputs,vial.concentration);
  const extra={};
  for(const [i] of vialExtraTargets){
-  const target=inputs['vialTarget'+i],conversion=calculateVial({...inputs,vialTarget:target});
+  const target=inputs['vialTarget'+i],conversion=calculateVial({...inputs,vialTarget:target,vialTargetUnit:inputs['vialTarget'+i+'Unit']});
   extra['sample'+i]=conversion.sample;
   extra['targetMessage'+i]=target&&vial.concentration&&!conversion.sample
    ? conversion.capacityMessage||'Enter a positive amount no greater than the vial amount.':'';
@@ -1015,20 +1019,20 @@ function vialLayerValues(inputs){
  const vialSummary=vial.concentration?Number(inputs.vialMass)+'mg / '+Number(inputs.vialVolume)+'mL':'';
  const mass=Number(inputs.vialMass);
  const vialAmount=Number.isFinite(mass)&&mass>0?mass+' MG':'';
- const vialConversionWithVolume=vial.sample?vial.sample.replace(/^(.*) mg = (.*) units$/,'$2 Units = $1mg')+' - '+Number(inputs.vialVolume)+'ml bac':'';
+ const vialConversionWithVolume=vial.sample?vial.sample.replace(/^(.*) (mg|mcg) = (.*) units$/,'$3 Units = $1$2')+' - '+Number(inputs.vialVolume)+'ml bac':'';
  return {...vial,vialAmount,vialConversionWithVolume,...extra,vialVolumeText,vialSummary,protocol:protocol.text,protocolMessage:protocol.message};
 }
 function formatVialLayer(layer,text){
  if(!text)return '';
- if(layer.vialStyle==='compact-dash')return text.replace(' mg = ','mg - ').replace(' units','u');
- if(layer.vialStyle==='compact-equals')return text.replace(' mg','mg').replace(' units','units');
+ if(layer.vialStyle==='compact-dash')return text.replace(/ (mg|mcg) = /,'$1 - ').replace(' units','u');
+ if(layer.vialStyle==='compact-equals')return text.replace(/ (mg|mcg) = /,'$1 = ').replace(' units','units');
  if(layer.vialStyle==='concentration-colon')return text.replace('Concentration ','Concentration:  ').replace(' mg/mL','mg/mL');
  if(layer.vialStyle==='slash-summary')return text.replace(' / ','/');
  if(layer.vialStyle==='bac-volume')return text+' BAC';
  if(layer.vialStyle==='multidose-volume')return text+' Multiple Dose Vial';
  if(layer.vialStyle==='multidose-volume-wrapped')return text+' Multiple\nDose Vial';
- if(layer.vialStyle==='compact-row')return text.replace(' mg','mg').replace(' units','u');
- if(layer.vialStyle==='reverse-row')return text.replace(/^(.*) mg = (.*) units$/,'$2units = $1mg');
+ if(layer.vialStyle==='compact-row')return text.replace(/ (mg|mcg) = /,'$1 = ').replace(' units','u');
+ if(layer.vialStyle==='reverse-row')return text.replace(/^(.*) (mg|mcg) = (.*) units$/,'$3units = $1$2');
  if(layer.vialStyle==='compact-amount')return text.replace(' MG','MG');
  if(layer.vialStyle==='pen-summary')return text.replace('mL','ml')+' Pen';
  return text;
