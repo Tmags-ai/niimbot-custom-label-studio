@@ -84,17 +84,17 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <button id="vialBothLayers" type="button" disabled>Add both to label</button>
 <label><input id="vialProtocolEnabled" type="checkbox" style="width:auto"> Enable Protocol</label>
 <div id="vialProtocolOptions" hidden>
-<small>Enter up to four stages. Select weekdays to split a weekly total evenly. Leave the final split stage’s duration blank to estimate how much the vial covers.</small>
-<fieldset class="vial-protocol-stage"><legend>Stage 1</legend><div class="grid"><div><label for="vialProtocolMg1">Amount (mg)</label><input id="vialProtocolMg1" type="number" min="0" step="any"></div><div><label for="vialProtocolWeeks1">Weeks (optional for final split)</label><input id="vialProtocolWeeks1" type="number" min="0" step="any"></div></div>
+<small>Enter up to four stages. Select weekdays to split a weekly total evenly. Enter 0 weeks to show just the amount and weekdays. Leave the final split stage’s weeks blank to estimate vial coverage.</small>
+<fieldset class="vial-protocol-stage"><legend>Stage 1</legend><div class="grid"><div><label for="vialProtocolMg1">Amount (mg)</label><input id="vialProtocolMg1" type="number" min="0" step="any"></div><div><label for="vialProtocolWeeks1">Weeks (0 to hide duration)</label><input id="vialProtocolWeeks1" type="number" min="0" step="any"></div></div>
 <div class="vial-protocol-days" role="group" aria-label="Stage 1 weekdays"><label><input id="vialProtocolDay1Mon" type="checkbox"> Mon</label><label><input id="vialProtocolDay1Tue" type="checkbox"> Tue</label><label><input id="vialProtocolDay1Wed" type="checkbox"> Wed</label><label><input id="vialProtocolDay1Thu" type="checkbox"> Thu</label><label><input id="vialProtocolDay1Fri" type="checkbox"> Fri</label><label><input id="vialProtocolDay1Sat" type="checkbox"> Sat</label><label><input id="vialProtocolDay1Sun" type="checkbox"> Sun</label></div>
 </fieldset>
-<fieldset class="vial-protocol-stage"><legend>Stage 2</legend><div class="grid"><div><label for="vialProtocolMg2">Amount (mg)</label><input id="vialProtocolMg2" type="number" min="0" step="any"></div><div><label for="vialProtocolWeeks2">Weeks (optional for final split)</label><input id="vialProtocolWeeks2" type="number" min="0" step="any"></div></div>
+<fieldset class="vial-protocol-stage"><legend>Stage 2</legend><div class="grid"><div><label for="vialProtocolMg2">Amount (mg)</label><input id="vialProtocolMg2" type="number" min="0" step="any"></div><div><label for="vialProtocolWeeks2">Weeks (0 to hide duration)</label><input id="vialProtocolWeeks2" type="number" min="0" step="any"></div></div>
 <div class="vial-protocol-days" role="group" aria-label="Stage 2 weekdays"><label><input id="vialProtocolDay2Mon" type="checkbox"> Mon</label><label><input id="vialProtocolDay2Tue" type="checkbox"> Tue</label><label><input id="vialProtocolDay2Wed" type="checkbox"> Wed</label><label><input id="vialProtocolDay2Thu" type="checkbox"> Thu</label><label><input id="vialProtocolDay2Fri" type="checkbox"> Fri</label><label><input id="vialProtocolDay2Sat" type="checkbox"> Sat</label><label><input id="vialProtocolDay2Sun" type="checkbox"> Sun</label></div>
 </fieldset>
-<fieldset class="vial-protocol-stage"><legend>Stage 3</legend><div class="grid"><div><label for="vialProtocolMg3">Amount (mg)</label><input id="vialProtocolMg3" type="number" min="0" step="any"></div><div><label for="vialProtocolWeeks3">Weeks (optional for final split)</label><input id="vialProtocolWeeks3" type="number" min="0" step="any"></div></div>
+<fieldset class="vial-protocol-stage"><legend>Stage 3</legend><div class="grid"><div><label for="vialProtocolMg3">Amount (mg)</label><input id="vialProtocolMg3" type="number" min="0" step="any"></div><div><label for="vialProtocolWeeks3">Weeks (0 to hide duration)</label><input id="vialProtocolWeeks3" type="number" min="0" step="any"></div></div>
 <div class="vial-protocol-days" role="group" aria-label="Stage 3 weekdays"><label><input id="vialProtocolDay3Mon" type="checkbox"> Mon</label><label><input id="vialProtocolDay3Tue" type="checkbox"> Tue</label><label><input id="vialProtocolDay3Wed" type="checkbox"> Wed</label><label><input id="vialProtocolDay3Thu" type="checkbox"> Thu</label><label><input id="vialProtocolDay3Fri" type="checkbox"> Fri</label><label><input id="vialProtocolDay3Sat" type="checkbox"> Sat</label><label><input id="vialProtocolDay3Sun" type="checkbox"> Sun</label></div>
 </fieldset>
-<fieldset class="vial-protocol-stage"><legend>Stage 4</legend><div class="grid"><div><label for="vialProtocolMg4">Amount (mg)</label><input id="vialProtocolMg4" type="number" min="0" step="any"></div><div><label for="vialProtocolWeeks4">Weeks (optional for final split)</label><input id="vialProtocolWeeks4" type="number" min="0" step="any"></div></div>
+<fieldset class="vial-protocol-stage"><legend>Stage 4</legend><div class="grid"><div><label for="vialProtocolMg4">Amount (mg)</label><input id="vialProtocolMg4" type="number" min="0" step="any"></div><div><label for="vialProtocolWeeks4">Weeks (0 to hide duration)</label><input id="vialProtocolWeeks4" type="number" min="0" step="any"></div></div>
 <div class="vial-protocol-days" role="group" aria-label="Stage 4 weekdays"><label><input id="vialProtocolDay4Mon" type="checkbox"> Mon</label><label><input id="vialProtocolDay4Tue" type="checkbox"> Tue</label><label><input id="vialProtocolDay4Wed" type="checkbox"> Wed</label><label><input id="vialProtocolDay4Thu" type="checkbox"> Thu</label><label><input id="vialProtocolDay4Fri" type="checkbox"> Fri</label><label><input id="vialProtocolDay4Sat" type="checkbox"> Sat</label><label><input id="vialProtocolDay4Sun" type="checkbox"> Sun</label></div>
 </fieldset>
 <p id="vialProtocolResult" role="status" style="white-space:pre-line"></p>
@@ -1023,12 +1023,18 @@ function calculateVialProtocol(inputs,concentration){
   if(!Number.isFinite(mg)||mg<=0)return {text:'',message:'Enter a positive amount for stage '+stage+'.'};
   if(weeks===null&&(i!==stages.length-1||!days.length))
    return {text:'',message:'Enter weeks for stage '+stage+', or select weekdays and leave weeks blank on the final stage.'};
-  if(weeks!==null&&(!Number.isFinite(weeks)||weeks<=0))return {text:'',message:'Enter a positive duration for stage '+stage+'.'};
+  if(weeks!==null&&(!Number.isFinite(weeks)||weeks<0))return {text:'',message:'Enter a duration of zero or more weeks for stage '+stage+'.'};
   const perDay=days.length?mg/days.length:mg;
   const conversion=concentration?calculateVial({...inputs,vialTarget:perDay,vialTargetUnit:'mg'}):null;
   if(conversion&&!conversion.sample)warnings.push('Stage '+stage+': '+(conversion.capacityMessage||
    (perDay>Number(inputs.vialMass)?'Amount exceeds the vial amount.':'Conversion is unavailable.')));
   const amountText=conversion?.sample||format(perDay)+' mg';
+  if(weeks===0){
+   const shortDays=days.map(day=>day==='Thu'?'Thurs':day).join('/');
+   lines.push(amountText.replace(' mg','MG').replace(' = ','=')+(shortDays?', '+shortDays:''));
+   coverageKnown=false;
+   continue;
+  }
   const schedule=days.length?' each '+days.join(', '):'';
   if(weeks!==null){
    lines.push(amountText+schedule+' for '+weeks+(weeks===1?' week':' weeks'));
