@@ -79,6 +79,8 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <label><input id="vialShowConversion" type="checkbox" checked style="width:auto"> U-100 conversion</label>
 <label><input id="vialShowProtocol" type="checkbox" checked style="width:auto"> Protocol</label>
 </fieldset>
+<label><input id="vialSummaryPen" type="checkbox" style="width:auto"> Include “Pen” in amount / volume layer</label>
+<button id="vialSummaryLayer" type="button" class="secondary" disabled>Add vial amount / volume layer</button>
 <button id="vialConcentrationLayer" type="button" class="secondary" disabled>Add concentration layer</button>
 <button id="vialSampleLayer" type="button" class="secondary" disabled>Add U-100 conversion layer</button>
 <button id="vialBothLayers" type="button" disabled>Add both to label</button>
@@ -1171,6 +1173,8 @@ function updateVialLayerLinks(){
  const links=$('vialLinkedLayers');links.replaceChildren();
  const values=vialLayerValues(vialInputs());
  const added=field=>studio.items.some(layer=>isVialLayer(layer)&&layer.vialField===field);
+ $('vialSummaryLayer').disabled=!values.vialSummary||added('vialSummary');
+ $('vialSummaryPen').disabled=added('vialSummary');
  $('vialConcentrationLayer').disabled=!values.concentration||added('concentration');
  $('vialSampleLayer').disabled=!values.sample||added('sample');
  for(const [i] of vialExtraTargets)$('vialTarget'+i+'Control').hidden=!added('sample'+i);
@@ -1186,7 +1190,7 @@ function updateVialLayerLinks(){
   row.append(label+(layerVisible(layer)?' linked ':' linked (hidden) '),button);links.append(row);
  }
 }
-function addVialLayers(fields){
+function addVialLayers(fields,style={}){
  if(batch.running)return;
  if(batch.original)restoreBatch();
  const values=vialLayerValues(vialInputs());
@@ -1194,10 +1198,15 @@ function addVialLayers(fields){
  if(!additions.length)return;
  recordLayerEdit();
  for(const field of additions){
-  const bounds=field==='protocol'?{y:7,h:40}:{y:field==='concentration'?55:72,h:15};
-  add('text',{vialField:field,text:values[field],x:8,w:84,...bounds,align:'center'},false);
+  const bounds=field==='protocol'?{y:7,h:40}:{y:field==='vialSummary'?34:field==='concentration'?55:72,h:15};
+  const layer={vialField:field,x:8,w:84,...bounds,align:'center',...style};
+  layer.text=formatVialLayer(layer,values[field]);
+  add('text',layer,false);
  }
 }
+$('vialSummaryLayer').onclick=()=>addVialLayers(['vialSummary'],{
+ font:'Impact',size:12,wrap:false,vialStyle:$('vialSummaryPen').checked?'pen-summary':undefined
+});
 $('vialConcentrationLayer').onclick=()=>addVialLayers(['concentration']);
 $('vialSampleLayer').onclick=()=>addVialLayers(['sample']);
 $('vialBothLayers').onclick=()=>addVialLayers(['concentration','sample']);
