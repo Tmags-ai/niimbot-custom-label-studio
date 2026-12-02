@@ -773,7 +773,18 @@ function layoutLabelText(g,el,w,h){
  }
  return {lines:atSize(low),fs:low};
 }
+function labelTextScale(value){
+ return Number.isFinite(value)&&value>0?value:1;
+}
+function resizeTextAxis(layer,before,axis){
+ const key=axis==='w'?'textScaleX':'textScaleY';
+ if(Number.isFinite(before[axis])&&before[axis]>0&&layer[axis]>0)
+  layer[key]=labelTextScale(before[key])*layer[axis]/before[axis];
+}
 function drawLayerText(g,el,left,top,w,h){
+ const sx=labelTextScale(el.textScaleX),sy=labelTextScale(el.textScaleY);
+ g.save();g.translate(left,top);g.scale(sx,sy);
+ left=0;top=0;w/=sx;h/=sy;
  const {lines,fs}=layoutLabelText(g,el,w,h);
  const align=textAlignment(el.align);
  g.textBaseline='top';
@@ -796,6 +807,7 @@ function drawLayerText(g,el,left,top,w,h){
   }
   g.fillText(line,x,y);
  });
+ g.restore();
  return fs;
 }
 $('pwrap').addEventListener('change',()=>{
@@ -880,7 +892,7 @@ $('elementfile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let dat
  const lightInk=count>0&&sum/count>.65;
  add('image',{src:data,img:im,w,h,x:(100-w)/2,y:(100-h)/2,aspect:im.naturalWidth/im.naturalHeight,lightInk,ribbon:lightInk?'white':'black'});
  if(lightInk)status('Detected white/light artwork. Assigned White ribbon and preserved transparent background. Change ribbon color in layer properties if needed.');};im.src=data;e.target.value='';};
-for(const [id,key] of [['px','x'],['py','y'],['pw','w'],['ph','h'],['psize','size'],['protate','rotate'],['pradius','radius'],['pfont','font'],['pbold','bold'],['proptext','text']])$(id).addEventListener('input',()=>{let el=studio.items.find(e=>e.id===studio.selected);if(!el||(key==='text'&&isVialLayer(el)))return;recordLayerEdit(id);el[key]=id==='pbold'?$(id).checked:['font','text'].includes(key)?$(id).value:Number($(id).value);if(['qr','square','circle'].includes(el.type)&&['w','h'].includes(key)){const d=dims(),ratio=d.w_px/d.h_px;if(key==='w'){el.h=el.w*ratio;$('ph').value=el.h.toFixed(2)}else{el.w=el.h/ratio;$('pw').value=el.w.toFixed(2)}}if(el.type==='image'&&$('aspectlock').checked&&['w','h'].includes(key)){const ratio=el.aspect||(el.img?el.img.naturalWidth/el.img.naturalHeight:1);const labelW=Number($('width').value)||50,labelH=Number($('height').value)||30;if(key==='w'){el.h=el.w/ratio*labelW/labelH;$('ph').value=el.h.toFixed(2)}else{el.w=el.h*ratio*labelH/labelW;$('pw').value=el.w.toFixed(2)}}if(key==='text'&&el.type==='qr')makeQR(el);render();});
+for(const [id,key] of [['px','x'],['py','y'],['pw','w'],['ph','h'],['psize','size'],['protate','rotate'],['pradius','radius'],['pfont','font'],['pbold','bold'],['proptext','text']])$(id).addEventListener('input',()=>{let el=studio.items.find(e=>e.id===studio.selected);if(!el||(key==='text'&&isVialLayer(el)))return;const textResize=el.type==='text'&&['w','h'].includes(key);if(textResize&&!(Number($(id).value)>0&&Number.isFinite(Number($(id).value))))return;const previous=textResize?{...el}:null;recordLayerEdit(id);el[key]=id==='pbold'?$(id).checked:['font','text'].includes(key)?$(id).value:Number($(id).value);if(textResize&&!$('aspectlock').checked)resizeTextAxis(el,previous,key);if(['qr','square','circle'].includes(el.type)&&['w','h'].includes(key)){const d=dims(),ratio=d.w_px/d.h_px;if(key==='w'){el.h=el.w*ratio;$('ph').value=el.h.toFixed(2)}else{el.w=el.h/ratio;$('pw').value=el.w.toFixed(2)}}if(el.type==='image'&&$('aspectlock').checked&&['w','h'].includes(key)){const ratio=el.aspect||(el.img?el.img.naturalWidth/el.img.naturalHeight:1);const labelW=Number($('width').value)||50,labelH=Number($('height').value)||30;if(key==='w'){el.h=el.w/ratio*labelW/labelH;$('ph').value=el.h.toFixed(2)}else{el.w=el.h*ratio*labelH/labelW;$('pw').value=el.w.toFixed(2)}}if(key==='text'&&el.type==='qr')makeQR(el);render();});
 $('psnap').onchange=()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();el.snap=$('psnap').checked;}};$('snaptarget').onchange=()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();el.snapTarget=$('snaptarget').value;}};
 $('duplicate').onclick=()=>{let el=studio.items.find(e=>e.id===studio.selected);if(el){const {vialField,...copy}=el;add(el.type,{...copy,id:Date.now()+Math.random(),x:el.x+5,y:el.y+5,snapTarget:'all'});}};
 $('layerName').addEventListener('input',()=>{
@@ -907,6 +919,7 @@ $('resetSelectedSize').addEventListener('click',()=>{
  const initial=el.initialBounds;
  if(initial){el.x=initial.x;el.y=initial.y;el.w=initial.w;el.h=initial.h;}
  else{const d=dims(),qrSide=Math.min(d.w_px,d.h_px)*.38;if(['qr','square','circle'].includes(el.type)){el.w=qrSide/d.w_px*100;el.h=qrSide/d.h_px*100;}else{el.w=el.type==='line'?65:45;el.h=el.type==='line'?0:25*d.w_px/d.h_px;}}
+ delete el.textScaleX;delete el.textScaleY;
  el.aspectLocked=true;$('aspectlock').checked=true;selection();status('Selected item size and aspect ratio reset.');
 });
 const resizeOverlay=document.createElement('div');
@@ -1000,6 +1013,7 @@ window.addEventListener('pointermove',e=>{
   }else{
    el.x=Math.min(left,right-min);el.y=Math.min(top,bottom-min);
    el.w=Math.max(min,right-left);el.h=Math.max(min,bottom-top);
+   if(!d.background&&el.type==='text'){resizeTextAxis(el,b,'w');resizeTextAxis(el,b,'h');}
   }
  }else{
   el.x=p.x-d.x;el.y=p.y-d.y;
