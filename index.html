@@ -86,6 +86,16 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <button id="vialBothLayers" type="button" disabled>Add both to label</button>
 <label><input id="vialProtocolEnabled" type="checkbox" style="width:auto"> Enable Protocol</label>
 <div id="vialProtocolOptions" hidden>
+<label for="protocolLayout">Protocol layout</label>
+<select id="protocolLayout"><option value="schedule">Schedule</option><option value="grid">Clicks | Amount — grid</option></select>
+<div id="clickGridInputs" hidden>
+<small>Enter each pair manually. Click counts are device-specific. No conversion is applied. Leave unused rows blank.</small>
+<div class="grid"><div><label for="clickCount1">Clicks 1</label><input id="clickCount1" type="number" min="1" step="1"></div><div><label for="clickMass1">Amount 1 (mg)</label><input id="clickMass1" type="number" min="0" step="any"></div></div>
+<div class="grid"><div><label for="clickCount2">Clicks 2</label><input id="clickCount2" type="number" min="1" step="1"></div><div><label for="clickMass2">Amount 2 (mg)</label><input id="clickMass2" type="number" min="0" step="any"></div></div>
+<div class="grid"><div><label for="clickCount3">Clicks 3</label><input id="clickCount3" type="number" min="1" step="1"></div><div><label for="clickMass3">Amount 3 (mg)</label><input id="clickMass3" type="number" min="0" step="any"></div></div>
+<div class="grid"><div><label for="clickCount4">Clicks 4</label><input id="clickCount4" type="number" min="1" step="1"></div><div><label for="clickMass4">Amount 4 (mg)</label><input id="clickMass4" type="number" min="0" step="any"></div></div>
+</div>
+<div id="scheduleInputs">
 <small>Enter up to four stages. Select weekdays to split a weekly total evenly. Enter 0 weeks to show just the amount and weekdays. Leave the final split stage’s weeks blank to estimate vial coverage.</small>
 <fieldset class="vial-protocol-stage"><legend>Stage 1</legend><div class="grid"><div><label for="vialProtocolMg1">Amount</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialProtocolMg1" type="number" min="0" step="any"><select id="vialProtocolUnit1" aria-label="Stage 1 amount unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div><div><label for="vialProtocolWeeks1">Weeks (0 to hide duration)</label><input id="vialProtocolWeeks1" type="number" min="0" step="any"></div></div>
 <div class="vial-protocol-days" role="group" aria-label="Stage 1 weekdays"><label><input id="vialProtocolDay1Mon" type="checkbox"> Mon</label><label><input id="vialProtocolDay1Tue" type="checkbox"> Tue</label><label><input id="vialProtocolDay1Wed" type="checkbox"> Wed</label><label><input id="vialProtocolDay1Thu" type="checkbox"> Thu</label><label><input id="vialProtocolDay1Fri" type="checkbox"> Fri</label><label><input id="vialProtocolDay1Sat" type="checkbox"> Sat</label><label><input id="vialProtocolDay1Sun" type="checkbox"> Sun</label></div>
@@ -99,6 +109,7 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <fieldset class="vial-protocol-stage"><legend>Stage 4</legend><div class="grid"><div><label for="vialProtocolMg4">Amount</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialProtocolMg4" type="number" min="0" step="any"><select id="vialProtocolUnit4" aria-label="Stage 4 amount unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div><div><label for="vialProtocolWeeks4">Weeks (0 to hide duration)</label><input id="vialProtocolWeeks4" type="number" min="0" step="any"></div></div>
 <div class="vial-protocol-days" role="group" aria-label="Stage 4 weekdays"><label><input id="vialProtocolDay4Mon" type="checkbox"> Mon</label><label><input id="vialProtocolDay4Tue" type="checkbox"> Tue</label><label><input id="vialProtocolDay4Wed" type="checkbox"> Wed</label><label><input id="vialProtocolDay4Thu" type="checkbox"> Thu</label><label><input id="vialProtocolDay4Fri" type="checkbox"> Fri</label><label><input id="vialProtocolDay4Sat" type="checkbox"> Sat</label><label><input id="vialProtocolDay4Sun" type="checkbox"> Sun</label></div>
 </fieldset>
+</div>
 <p id="vialProtocolResult" role="status" style="white-space:pre-line"></p>
 <button id="vialProtocolLayer" type="button" class="secondary" disabled>Add protocol layer</button>
 </div>
@@ -830,7 +841,37 @@ function resizeTextAxis(layer,before,axis){
  if(Number.isFinite(before[axis])&&before[axis]>0&&layer[axis]>0)
   layer[key]=labelTextScale(before[key])*layer[axis]/before[axis];
 }
+function drawClickGrid(g,el,left,top,w,h){
+ if(!el.text||w<=0||h<=0)return 0;
+ const rows=el.text.split('\n').map(line=>line.split(' | '));
+ const rh=h/rows.length,split=w*.53;
+ const line=Math.min(w/12,rh/8,Math.max(1,Math.min(w/90,rh/11)));
+ g.save();
+ g.translate(left,top);
+ g.strokeStyle=g.fillStyle;g.lineWidth=line;g.setLineDash([]);
+ g.strokeRect(line/2,line/2,w-line,h-line);
+ g.beginPath();g.moveTo(split,0);g.lineTo(split,h);
+ for(let i=1;i<rows.length;i++){g.moveTo(0,i*rh);g.lineTo(w,i*rh);}
+ g.stroke();
+ const font=fs=>'bold '+fs+'px "'+(el.font||'Arial')+'"';
+ g.font=font(100);
+ let fs=Math.min(rh*.76,(Number(el.size)||12)*300/72);
+ rows.forEach(row=>row.forEach((v,j)=>{
+  fs=Math.min(fs,90*(j?w-split:split)/Math.max(1,g.measureText(v).width));
+ }));
+ g.font=font(fs);g.textAlign='center';g.textBaseline='alphabetic';
+ const metrics=g.measureText('Hg');
+ const offset=(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2;
+ rows.forEach(([count,amount],i)=>{
+  const y=(i+.5)*rh+offset;
+  g.fillText(count,split/2,y);
+  g.fillText(amount||'',(w+split)/2,y);
+ });
+ g.restore();
+ return fs;
+}
 function drawLayerText(g,el,left,top,w,h){
+ if(el.clickGrid)return drawClickGrid(g,el,left,top,w,h);
  const sx=labelTextScale(el.textScaleX),sy=labelTextScale(el.textScaleY);
  g.save();g.translate(left,top);g.scale(sx,sy);
  left=0;top=0;w/=sx;h/=sy;
@@ -1195,10 +1236,11 @@ const vialProtocolRows=[1,2,3,4].map(row=>['vialProtocolMg'+row,'vialProtocolWee
 const vialWeekdays=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const vialProtocolDayIds=vialProtocolRows.map((_,i)=>vialWeekdays.map(day=>'vialProtocolDay'+(i+1)+day));
 const vialExtraTargets=[[2,'Second'],[3,'Third'],[4,'Fourth']];
-const vialInputIds=['vialMass','vialVolume','vialTarget',...vialExtraTargets.map(([i])=>'vialTarget'+i),...vialProtocolRows.flat()];
+const clickRows=[1,2,3,4].map(i=>['clickCount'+i,'clickMass'+i]);
+const vialInputIds=['vialMass','vialVolume','vialTarget',...vialExtraTargets.map(([i])=>'vialTarget'+i),...vialProtocolRows.flat(),...clickRows.flat()];
 const vialVisibilityIds=['vialShowConcentration','vialShowConversion','vialShowProtocol'];
 const vialAmountUnitIds=['vialTargetUnit',...vialExtraTargets.map(([i])=>'vialTarget'+i+'Unit'),...vialProtocolRows.map((_,i)=>'vialProtocolUnit'+(i+1))];
-const vialControls=[...vialInputIds,...vialAmountUnitIds,...vialVisibilityIds,...vialProtocolDayIds.flat(),'vialProtocolEnabled'];
+const vialControls=[...vialInputIds,...vialAmountUnitIds,...vialVisibilityIds,...vialProtocolDayIds.flat(),'protocolLayout','vialProtocolEnabled'];
 const vialLayerTypes=[['concentration','Concentration'],['sample','U-100 conversion'],...vialExtraTargets.map(([i,name])=>['sample'+i,name+' U-100 conversion']),['vialVolumeText','Vial volume'],['vialSummary','Vial amount and volume'],['vialAmount','Vial amount'],['vialConversionWithVolume','Conversion and vial volume'],['protocol','Protocol']];
 function isVialLayer(layer){
  return layer.type==='text'&&vialLayerTypes.some(([field])=>field===layer.vialField);
@@ -1216,6 +1258,7 @@ function vialInputs(){
   ...Object.fromEntries([...vialInputIds,...vialAmountUnitIds].map(id=>[id,$(id).value])),
   ...Object.fromEntries(vialVisibilityIds.map(id=>[id,$(id).checked])),
   protocolDays:vialProtocolDayIds.map(ids=>vialWeekdays.filter((_,i)=>$(ids[i]).checked)),
+  protocolLayout:$('protocolLayout').value,
   protocolEnabled:$('vialProtocolEnabled').checked
  };
 }
@@ -1223,6 +1266,7 @@ let lastVialInputs=vialInputs();
 function restoreVialInputs(values){
  for(const id of vialInputIds)$(id).value=values?.[id]??'';
  for(const id of vialAmountUnitIds)$(id).value=values?.[id]==='mcg'?'mcg':'mg';
+ $('protocolLayout').value=values?.protocolLayout==='grid'?'grid':'schedule';
  $('vialProtocolEnabled').checked=values?.protocolEnabled===true;
  vialProtocolDayIds.forEach((ids,row)=>{
   const selected=values?.protocolDays?.[row];
@@ -1251,6 +1295,17 @@ function calculateVial({vialMass,vialVolume,vialTarget,vialTargetUnit}){
 }
 function calculateVialProtocol(inputs,concentration){
  if(!inputs.protocolEnabled)return {text:'',message:''};
+ if(inputs.protocolLayout==='grid'){
+  const rows=[];
+  for(const [i,[count,mass]] of clickRows.entries()){
+   const clicks=inputs[count],mg=inputs[mass];
+   if(!clicks&&!mg)continue;
+   if(!Number.isSafeInteger(+clicks)||+clicks<1||!Number.isFinite(+mg)||+mg<=0)
+    return {text:'',message:'Row '+(i+1)+' needs a positive whole click count and a positive amount.'};
+   rows.push(Number(clicks)+(+clicks===1?' Click':' Clicks')+' | '+mg+'mg');
+  }
+  return {text:rows.join('\n'),message:rows.length?'':'Enter at least one pair.'};
+ }
  const stages=vialProtocolRows.flatMap(([mgId,weeksId],index)=>{
   const amount=inputs[mgId],duration=inputs[weeksId],selected=inputs.protocolDays?.[index];
   const unit=inputs['vialProtocolUnit'+(index+1)]==='mcg'?'mcg':'mg';
@@ -1340,6 +1395,9 @@ function formatVialLayer(layer,text){
 function refreshVialCalc(){
  const inputs=vialInputs(),values=vialLayerValues(inputs);
  $('vialProtocolOptions').hidden=!inputs.protocolEnabled;
+ const grid=inputs.protocolLayout==='grid';
+ $('clickGridInputs').hidden=!grid;
+ $('scheduleInputs').hidden=grid;
  $('vialProtocolResult').textContent=[values.protocol,values.protocolMessage].filter(Boolean).join('\n');
  const message=!values.concentration?'Enter a positive vial amount and final volume.':
   values.capacityMessage||(inputs.vialTarget&&!values.sample?'Enter a positive target amount no greater than the vial amount.':'');
@@ -1352,6 +1410,7 @@ function refreshVialCalc(){
  let changed=false;
  for(const layer of studio.items.filter(isVialLayer)){
   const text=formatVialLayer(layer,values[layer.vialField]||'');
+  if(layer.vialField==='protocol')layer.clickGrid=grid;
   if(layer.text!==text){layer.text=text;changed=true;}
  }
  if(changed)selection();
@@ -1394,6 +1453,11 @@ function addVialLayers(fields,style={}){
  for(const field of additions){
   const bounds=field==='protocol'?{y:7,h:40}:{y:field==='vialSummary'?34:field==='concentration'?55:72,h:15};
   const layer={vialField:field,x:8,w:84,...bounds,align:'center',...style};
+  if(field==='protocol'&&$('protocolLayout').value==='grid'){
+   const d=dims();
+   layer.clickGrid=true;
+   layer.h=Math.min(86,layer.w*d.w_px/d.h_px*values.protocol.split('\n').length/8);
+  }
   layer.text=formatVialLayer(layer,values[field]);
   add('text',layer,false);
  }
