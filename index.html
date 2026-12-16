@@ -97,7 +97,8 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 </div>
 <div id="clickProfile" hidden>
 <label><input id="clickScaleConfirmed" type="checkbox" style="width:auto"> I verified this pen delivers 0.01 mL per click (one U-100 syringe unit).</label>
-<small>Only for a verified 1:1 pen, max 60 clicks. Do not use this profile for U-300 or a pen whose instructions prohibit counting clicks.</small>
+<label><input id="penBreakdown" type="checkbox" style="width:auto"> Show totals above 60 as a sum (60 + remainder). Use only if this matches your approved plan and pen instructions.</label>
+<small>3 mL cartridge · 300 units when full · 60 units per dial. Remaining volume is not tracked. Do not use this profile for U-300 or a pen whose instructions prohibit counting clicks.</small>
 </div>
 <div><small id="protocolHint"></small></div>
 <div id="scheduleInputs">
@@ -1247,7 +1248,7 @@ const vialExtraTargets=[[2,'Second'],[3,'Third'],[4,'Fourth']];
 const vialInputIds=['vialMass','vialVolume','vialTarget',...vialExtraTargets.map(([i])=>'vialTarget'+i),...vialProtocolRows.flat()];
 const vialVisibilityIds=['vialShowConcentration','vialShowConversion','vialShowProtocol'];
 const vialAmountUnitIds=['vialTargetUnit',...vialExtraTargets.map(([i])=>'vialTarget'+i+'Unit'),...vialProtocolRows.map((_,i)=>'vialProtocolUnit'+(i+1))];
-const vialControls=[...vialInputIds,...vialAmountUnitIds,...vialVisibilityIds,...vialProtocolDayIds.flat(),'clickScaleConfirmed','protocolLayout','protocolMeasure','protocolDuration','vialProtocolEnabled'];
+const vialControls=[...vialInputIds,...vialAmountUnitIds,...vialVisibilityIds,...vialProtocolDayIds.flat(),'penBreakdown','clickScaleConfirmed','protocolLayout','protocolMeasure','protocolDuration','vialProtocolEnabled'];
 const vialLayerTypes=[['concentration','Concentration'],['sample','U-100 conversion'],...vialExtraTargets.map(([i,name])=>['sample'+i,name+' U-100 conversion']),['vialVolumeText','Vial volume'],['vialSummary','Vial amount and volume'],['vialAmount','Vial amount'],['vialConversionWithVolume','Conversion and vial volume'],['protocol','Protocol']];
 function isVialLayer(layer){
  return layer.type==='text'&&vialLayerTypes.some(([field])=>field===layer.vialField);
@@ -1267,6 +1268,7 @@ function vialInputs(){
   protocolDays:vialProtocolDayIds.map(ids=>vialWeekdays.filter((_,i)=>$(ids[i]).checked)),
   protocolLayout:$('protocolLayout').value,
   protocolMeasure:$('protocolMeasure').value,
+  penBreakdown:$('penBreakdown').checked,
   clickScaleConfirmed:$('clickScaleConfirmed').checked,
   protocolDuration:$('protocolDuration').checked,
   protocolEnabled:$('vialProtocolEnabled').checked
@@ -1280,6 +1282,7 @@ function restoreVialInputs(values){
  const legacyGrid=values?.protocolLayout==='grid'&&!values.protocolMeasure;
  $('protocolMeasure').value=legacyGrid||values?.protocolMeasure==='clicks'?'clicks':'units';
  $('protocolDuration').checked=values?.protocolDuration!==false;
+ $('penBreakdown').checked=values?.penBreakdown===true;
  $('clickScaleConfirmed').checked=values?.clickScaleConfirmed===true;
  if(legacyGrid){
   for(let i=1;i<=4;i++){
@@ -1344,7 +1347,7 @@ function calculateVialProtocol(inputs,concentration){
   const perDay=days.length?amount/days.length:amount;
   const perDayMg=perDay/unitsPerMg;
   const conversion=concentration?calculateVial({...inputs,vialTarget:perDay,vialTargetUnit:unit}):null;
-  if(conversion&&!conversion.sample)warnings.push('Stage '+stage+': '+(conversion.capacityMessage||
+  if(conversion&&!conversion.sample&&(!clicks||conversion.rawUnitCount==null))warnings.push('Stage '+stage+': '+(conversion.capacityMessage||
    (perDayMg>Number(inputs.vialMass)?'Amount exceeds the vial amount.':'Conversion is unavailable.')));
   const massText=format(perDay)+unit;
   let countText='';
@@ -1352,10 +1355,18 @@ function calculateVialProtocol(inputs,concentration){
    const raw=conversion?.rawUnitCount;
    if(raw==null)return {text:'',message:warnings.join('\n')||'Check the vial amount and volume.'};
    const count=Math.round(raw);
-   if(raw>60+1e-10)return {text:'',message:'Stage '+stage+' exceeds the 60-click pen limit.'};
+   if(raw>300+1e-10)return {text:'',message:'Stage '+stage+' exceeds the full 3 mL cartridge capacity (300 units).'};
    if(count<1||Math.abs(raw-count)>1e-10)
     return {text:'',message:'Stage '+stage+' does not give a whole click count. No rounding applied.'};
    countText=count+(count===1?' Click':' Clicks');
+   if(count>60){
+    warnings.push('Stage '+stage+': '+count+' total exceeds one dial setting. Check the pen instructions and remaining volume.');
+    if(inputs.penBreakdown){
+     const parts=Array(Math.floor(count/60)).fill(60);
+     if(count%60)parts.push(count%60);
+     countText=parts.join(' + ')+' Clicks';
+    }else countText=count+' Clicks (60 max/dial)';
+   }
   }
   if(grid){
    if(clicks)lines.push(massText+' | '+countText);
