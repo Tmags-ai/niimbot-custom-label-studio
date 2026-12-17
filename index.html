@@ -86,7 +86,8 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <button id="vialSampleLayer" type="button" class="secondary" disabled>Add U-100 conversion layer</button>
 <button id="vialBothLayers" type="button" disabled>Add both to label</button>
 <label><input id="vialProtocolEnabled" type="checkbox" style="width:auto"> Enable Protocol</label>
-<div id="vialProtocolOptions" hidden>
+<details id="vialProtocolOptions" class="advanced" open hidden>
+<summary>Protocol settings</summary>
 <div class="grid">
 <div><label for="protocolLayout">Protocol layout</label><select id="protocolLayout"><option value="schedule">Schedule</option><option value="grid">Grid</option></select></div>
 <div><label for="protocolMeasure">Show</label><select id="protocolMeasure"><option value="units">Units (U-100)</option><option value="clicks">Clicks</option></select></div>
@@ -120,7 +121,7 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <p id="vialProtocolResult" role="status" style="white-space:pre-line"></p>
 <button id="vialProtocolLayer" type="button" class="secondary" disabled>Add protocol layer</button>
 <button id="vialGridLayer" type="button" class="secondary">Add grid layer</button>
-</div>
+</details>
 <div id="vialLinkedLayers"></div>
 <small>Linked layers update as you edit the numbers. Position and style them like other text layers. Use Export editable project to save the calculator and its layers together.</small>
 <details class="advanced" style="margin-top:12px">
@@ -1366,7 +1367,8 @@ function calculateVialProtocol(inputs,concentration){
  let coverageKnown=Number.isFinite(remaining)&&remaining>0;
  for(const [i,{stage,amount,unit,weeks,days}] of stages.entries()){
   if(!Number.isFinite(amount)||amount<=0)return {text:'',message:'Enter a positive amount for stage '+stage+'.'};
-  if(durationVisible&&weeks===null&&(i!==stages.length-1||!days.length))
+  const missingDuration=durationVisible&&weeks===null&&(i!==stages.length-1||!days.length);
+  if(missingDuration&&!clicks)
    return {text:'',message:'Enter weeks for stage '+stage+', or select weekdays and leave weeks blank on the final stage.'};
   if(weeks!==null&&(!Number.isFinite(weeks)||weeks<0))return {text:'',message:'Enter a duration of zero or more weeks for stage '+stage+'.'};
   const unitsPerMg=unit==='mcg'?1000:1;
@@ -1418,7 +1420,8 @@ function calculateVialProtocol(inputs,concentration){
    continue;
   }
   const amountText=clicks?massText+' = '+countText:(conversion?.sample||format(perDay)+' '+unit);
-  if(!durationVisible){
+  if(!durationVisible||missingDuration){
+   coverageKnown=false;
    lines.push(amountText+(days.length?' each '+days.join(', '):''));
    continue;
   }
@@ -1493,6 +1496,7 @@ function refreshVialCalc(){
  $('clickProfile').hidden=!clicks;
  $('durationOptions').hidden=grid;
  $('durationHint').hidden=!inputs.protocolDuration;
+ $('durationHint').textContent=clicks?'Leave weeks blank to show clicks without a duration. For the final stage, select weekdays and leave weeks blank to estimate coverage.':'Enter 0 weeks for compact text. Leave the final split stage’s weeks blank to estimate coverage.';
  $('protocolHint').textContent=(grid?'Grid shows portions only. ':'')+
   'Selected weekdays split the weekly amount evenly. '+
   (clicks?'Clicks update automatically from each portion on the confirmed 1:1 scale.':'Units use the U-100 conversion.');
