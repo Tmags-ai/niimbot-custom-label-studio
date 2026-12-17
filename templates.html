@@ -43,7 +43,7 @@ function drawLayerText(g,el,left,top,w,h){
  return fs;
 }
 
-for(const entry of templates){
+function addTemplateCard(entry){
  const card=document.createElement('article');card.className='card';
  const heading=document.createElement('h2');heading.textContent=entry.name;
  const portrait=entry.orientation==='portrait',width=Number(entry.project.width),height=Number(entry.project.height);
@@ -93,10 +93,24 @@ for(const entry of templates){
  void renderPreview();
  const link=document.createElement('a');link.className='download';link.textContent='Download editable JSON';
  link.setAttribute('aria-label','Download '+entry.name+' editable JSON');link.download=entry.filename;
- link.href=URL.createObjectURL(new Blob([JSON.stringify(entry.project,null,2)],{type:'application/json'}));
+ link.href=entry.url||URL.createObjectURL(new Blob([JSON.stringify(entry.project,null,2)],{type:'application/json'}));
  if(entry.vialLinked){
   const note=document.createElement('p');note.textContent='Vial Calc linked. Change the vial values to update the label.';
   card.append(heading,orientation,note,sample,link);
  }else card.append(heading,orientation,sample,link);document.getElementById('templates-'+width).append(card);
 }
+for(const entry of templates)addTemplateCard(entry);
+
+const penChartUrl='./template-files/pen-with-chart-portrait.json';
+fetch(penChartUrl).then(response=>{
+ if(!response.ok)throw Error('Template download failed.');
+ return response.json();
+}).then(project=>{
+ addTemplateCard({name:'Pen with Chart',orientation:project.orientation,filename:'pen-with-chart-portrait.json',vialLinked:true,url:penChartUrl,project});
+}).catch(()=>{
+ const card=document.createElement('article');card.className='card';
+ const heading=document.createElement('h2');heading.textContent='Pen with Chart';
+ const link=document.createElement('a');link.className='download';link.href=penChartUrl;link.download='pen-with-chart-portrait.json';link.textContent='Download editable JSON';
+ card.append(heading,link);document.getElementById('templates-40').append(card);
+});
 </script></body></html>
