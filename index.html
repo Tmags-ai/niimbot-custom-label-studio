@@ -84,6 +84,8 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <button id="vialSummaryLayer" type="button" class="secondary" disabled>Add vial amount / volume layer</button>
 <button id="vialReconstitutedLayer" type="button" class="secondary" aria-describedby="vialReconstitutedHelp">Add reconstituted date and time</button>
 <small id="vialReconstitutedHelp" style="display:block">Capture the current local date and time as an editable text layer.</small>
+<label><input id="vialShowReconstituted" type="checkbox" checked style="width:auto"> Show reconstituted date layer</label>
+<label><input id="vialShowReconstitutedTime" type="checkbox" checked style="width:auto"> Show time on reconstituted date layer</label>
 <button id="vialConcentrationLayer" type="button" class="secondary" disabled>Add concentration layer</button>
 <button id="vialSampleLayer" type="button" class="secondary" disabled>Add U-100 conversion layer</button>
 <button id="vialBothLayers" type="button" disabled>Add both to label</button>
@@ -822,7 +824,7 @@ function wrapLabelParagraph(g,paragraph,width){
  return lines;
 }
 function layoutLabelText(g,el,w,h){
- const paragraphs=String(el.text||'').split(/\r\n?|\n/);
+ const paragraphs=String((!$('vialShowReconstitutedTime').checked&&el.reconstitutedDate)||el.text||'').split(/\r\n?|\n/);
  const desiredFs=Math.max(.5,Number(el.size)||.5)*300/72;
  const setFont=fs=>{g.font=(el.bold?'bold ':'')+fs+'px "'+(el.font||'Arial')+'"';};
  const width=Math.max(.01,w),height=Math.max(.01,h);
@@ -1250,7 +1252,7 @@ const vialProtocolDayIds=vialProtocolRows.map((_,i)=>vialWeekdays.map(day=>'vial
 const vialExtraTargets=[[2,'Second'],[3,'Third'],[4,'Fourth']];
 
 const vialInputIds=['vialMass','vialVolume','vialTarget',...vialExtraTargets.map(([i])=>'vialTarget'+i),...vialProtocolRows.flat()];
-const vialVisibilityIds=['vialShowConcentration','vialShowConversion','vialShowProtocol'];
+const vialVisibilityIds=['vialShowConcentration','vialShowConversion','vialShowProtocol','vialShowReconstituted','vialShowReconstitutedTime'];
 const vialAmountUnitIds=['vialTargetUnit',...vialExtraTargets.map(([i])=>'vialTarget'+i+'Unit'),...vialProtocolRows.map((_,i)=>'vialProtocolUnit'+(i+1))];
 const vialControls=[...vialInputIds,...vialAmountUnitIds,...vialVisibilityIds,...vialProtocolDayIds.flat(),'floorClicks','penBreakdown','clickScaleConfirmed','protocolLayout','protocolMeasure','protocolDuration','vialProtocolEnabled'];
 const vialLayerTypes=[['concentration','Concentration'],['sample','U-100 conversion'],...vialExtraTargets.map(([i,name])=>['sample'+i,name+' U-100 conversion']),['vialVolumeText','Vial volume'],['vialSummary','Vial amount and volume'],['vialAmount','Vial amount'],['vialConversionWithVolume','Conversion and vial volume'],['protocol','Protocol']];
@@ -1258,6 +1260,7 @@ function isVialLayer(layer){
  return layer.type==='text'&&vialLayerTypes.some(([field])=>field===layer.vialField);
 }
 function layerVisible(layer){
+ if(layer.type==='text'&&(layer.reconstitutedDate||layer.name==='Reconstituted date and time'))return $('vialShowReconstituted').checked;
  if(!isVialLayer(layer))return true;
  const field=layer.vialField;
  if(field==='concentration')return $('vialShowConcentration').checked;
@@ -1544,8 +1547,11 @@ function addVialLayers(fields,style={}){
 $('vialReconstitutedLayer').onclick=()=>{
  if(batch.running)return;
  if(batch.original)restoreBatch();
- const text=new Date().toLocaleString(navigator.languages?.length?navigator.languages:undefined);
- add('text',{name:'Reconstituted date and time',text,x:8,y:84,w:84,h:12,align:'center',wrap:false,size:9});
+ const capturedAt=new Date();
+ const locales=navigator.languages?.length?navigator.languages:undefined;
+ const text=capturedAt.toLocaleString(locales);
+ const reconstitutedDate=capturedAt.toLocaleDateString(locales);
+ add('text',{name:'Reconstituted date and time',text,reconstitutedDate,x:8,y:84,w:84,h:12,align:'center',wrap:false,size:9});
 };
 $('vialSummaryLayer').onclick=()=>addVialLayers(['vialSummary'],{
  font:'Impact',size:12,wrap:false,vialStyle:$('vialSummaryPen').checked?'pen-summary':undefined
