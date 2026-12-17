@@ -1378,7 +1378,7 @@ function calculateVialProtocol(inputs,concentration){
    if(raw>300+1e-10)return {text:'',message:'Stage '+stage+' exceeds the full 3 mL cartridge capacity (300 units).'};
    const fractional=Math.abs(raw-count)>8*Number.EPSILON*Math.max(1,raw);
    if(fractional&&!inputs.floorClicks){
-    countText=Number(raw.toPrecision(12))+' clicks (calc.)';
+    countText=Number(raw.toPrecision(12))+' clicks';
     warnings.push('Stage '+stage+' has a fractional click count. Shown for reference. The pen requires whole clicks.');
    }else{
     if(count<1)return {text:'',message:'Stage '+stage+' is below one click. Cannot create a zero-click label.'};
