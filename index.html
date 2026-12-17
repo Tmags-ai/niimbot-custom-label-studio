@@ -1406,7 +1406,7 @@ function calculateVialProtocol(inputs,concentration){
       const parts=Array(Math.floor(count/60)).fill(60);
       if(count%60)parts.push(count%60);
       countText=parts.join(' + ')+' Clicks';
-     }else countText=count+' Clicks (60 max/dial)';
+     }else if(!grid)countText=count+' Clicks (60 max/dial)';
     }
    }
   }
