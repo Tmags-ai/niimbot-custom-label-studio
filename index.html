@@ -82,6 +82,8 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 </fieldset>
 <label><input id="vialSummaryPen" type="checkbox" style="width:auto"> Include “Pen” in amount / volume layer</label>
 <button id="vialSummaryLayer" type="button" class="secondary" disabled>Add vial amount / volume layer</button>
+<button id="vialReconstitutedLayer" type="button" class="secondary" aria-describedby="vialReconstitutedHelp">Add reconstituted date and time</button>
+<small id="vialReconstitutedHelp" style="display:block">Capture the current local date and time as an editable text layer.</small>
 <button id="vialConcentrationLayer" type="button" class="secondary" disabled>Add concentration layer</button>
 <button id="vialSampleLayer" type="button" class="secondary" disabled>Add U-100 conversion layer</button>
 <button id="vialBothLayers" type="button" disabled>Add both to label</button>
@@ -1539,6 +1541,12 @@ function addVialLayers(fields,style={}){
   add('text',layer,false);
  }
 }
+$('vialReconstitutedLayer').onclick=()=>{
+ if(batch.running)return;
+ if(batch.original)restoreBatch();
+ const text=new Date().toLocaleString(navigator.languages?.length?navigator.languages:undefined);
+ add('text',{name:'Reconstituted date and time',text,x:8,y:84,w:84,h:12,align:'center',wrap:false,size:9});
+};
 $('vialSummaryLayer').onclick=()=>addVialLayers(['vialSummary'],{
  font:'Impact',size:12,wrap:false,vialStyle:$('vialSummaryPen').checked?'pen-summary':undefined
 });
