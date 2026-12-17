@@ -109,7 +109,7 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <div id="clickProfile" hidden>
 <label><input id="clickScaleConfirmed" type="checkbox" style="width:auto"> I verified this pen delivers 0.01 mL per click (one U-100 syringe unit).</label>
 <label><input id="floorClicks" type="checkbox" style="width:auto"> Round fractional clicks down and show the corresponding mass</label>
-<small>This lowers the amount shown. Review each change before printing. Values below one click are blocked.</small>
+<small>This lowers the amount shown. Review each change before printing. Below one click, rounding cannot produce a printable whole-click value. With rounding off, fractional values are shown as calculated references.</small>
 <label><input id="penBreakdown" type="checkbox" style="width:auto"> Show totals above 60 as a sum (60 + remainder). Use only if this matches your approved plan and pen instructions.</label>
 <small>3 mL cartridge · 300 units when full · 60 units per dial. Remaining volume is not tracked. Do not use this profile for U-300 or a pen whose instructions prohibit counting clicks.</small>
 </div>
@@ -1376,24 +1376,29 @@ function calculateVialProtocol(inputs,concentration){
    if(raw==null)return {text:'',message:warnings.join('\n')||'Check the vial amount and volume.'};
    const count=whole(raw);
    if(raw>300+1e-10)return {text:'',message:'Stage '+stage+' exceeds the full 3 mL cartridge capacity (300 units).'};
-   if(count<1)return {text:'',message:'Stage '+stage+' is below one click. Cannot create a zero-click label.'};
-   if(Math.abs(raw-count)>8*Number.EPSILON*Math.max(1,raw)){
-    if(!inputs.floorClicks)return {text:'',message:'Stage '+stage+' does not give a whole click count. No rounding applied.'};
-    perDayMg=count/100*(Number(inputs.vialMass)/Number(inputs.vialVolume));
-    mg=perDayMg*Math.max(1,days.length);
-    const adjusted=format(perDayMg*unitsPerMg)+unit;
-    if(adjusted===massText)return {text:'',message:'Stage '+stage+' needs more precision to show the reduced amount.'};
-    warnings.push('Stage '+stage+' rounded down from '+Number(raw.toPrecision(12))+' to '+count+' clicks. Mass changed from '+massText+' to '+adjusted+' per portion. Review before printing.');
-    massText=adjusted;
-   }
-   countText=count+(count===1?' Click':' Clicks');
-   if(count>60){
-    warnings.push('Stage '+stage+': '+count+' total exceeds one dial setting. Check the pen instructions and remaining volume.');
-    if(inputs.penBreakdown){
-     const parts=Array(Math.floor(count/60)).fill(60);
-     if(count%60)parts.push(count%60);
-     countText=parts.join(' + ')+' Clicks';
-    }else countText=count+' Clicks (60 max/dial)';
+   const fractional=Math.abs(raw-count)>8*Number.EPSILON*Math.max(1,raw);
+   if(fractional&&!inputs.floorClicks){
+    countText=Number(raw.toPrecision(12))+' clicks (calc.)';
+    warnings.push('Stage '+stage+' has a fractional click count. Shown for reference. The pen requires whole clicks.');
+   }else{
+    if(count<1)return {text:'',message:'Stage '+stage+' is below one click. Cannot create a zero-click label.'};
+    if(fractional){
+     perDayMg=count/100*(Number(inputs.vialMass)/Number(inputs.vialVolume));
+     mg=perDayMg*Math.max(1,days.length);
+     const adjusted=format(perDayMg*unitsPerMg)+unit;
+     if(adjusted===massText)return {text:'',message:'Stage '+stage+' needs more precision to show the reduced amount.'};
+     warnings.push('Stage '+stage+' rounded down from '+Number(raw.toPrecision(12))+' to '+count+' clicks. Mass changed from '+massText+' to '+adjusted+' per portion. Review before printing.');
+     massText=adjusted;
+    }
+    countText=count+(count===1?' Click':' Clicks');
+    if(count>60){
+     warnings.push('Stage '+stage+': '+count+' total exceeds one dial setting. Check the pen instructions and remaining volume.');
+     if(inputs.penBreakdown){
+      const parts=Array(Math.floor(count/60)).fill(60);
+      if(count%60)parts.push(count%60);
+      countText=parts.join(' + ')+' Clicks';
+     }else countText=count+' Clicks (60 max/dial)';
+    }
    }
   }
   if(grid){
