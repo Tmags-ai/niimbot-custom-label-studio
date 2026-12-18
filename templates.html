@@ -144,7 +144,7 @@ for(const entry of templates)addTemplateCard(entry);
 loadLocalTemplates().catch(()=>{document.getElementById('templateResults').textContent='Local templates unavailable in this browser.';});
 filterTemplates();
 
-const penChartUrl='./template-files/pen-with-chart-portrait.json';
+const penChartUrl='./template-files/pen-with-chart-portrait.json?v=2';
 fetch(penChartUrl).then(response=>{
  if(!response.ok)throw Error('Template download failed.');
  return response.json();

@@ -52,7 +52,7 @@
   },
   "items": [
     {
-      "id": 1797542850466.387,
+      "id": 1797627491055.4167,
       "type": "box",
       "ribbon": "black",
       "x": 5.492415047217975,
@@ -76,36 +76,11 @@
       },
       "aspectLocked": false,
       "strokeWidthMm": 0.2,
-      "name": "OUTER BOX"
+      "name": "OUTER BOX",
+      "locked": true
     },
     {
-      "id": 1797542850467.2842,
-      "type": "box",
-      "ribbon": "black",
-      "x": 40.79797330003403,
-      "y": 0.353533286803291,
-      "w": 18.40405339993194,
-      "h": 42.87676490944846,
-      "size": 12,
-      "font": "Arial",
-      "bold": false,
-      "color": "black",
-      "fill": "black",
-      "invert": false,
-      "rotate": 90,
-      "radius": 0,
-      "text": "",
-      "initialBounds": {
-        "x": 12,
-        "y": 15,
-        "w": 28.000000000000004,
-        "h": 25.200000000000006
-      },
-      "aspectLocked": false,
-      "name": "COMPOUND BLACK BOX"
-    },
-    {
-      "id": 1797542850468.4333,
+      "id": 1797627491056.855,
       "type": "text",
       "ribbon": "black",
       "x": 10.805084745762713,
@@ -130,14 +105,15 @@
         "y": 34,
         "w": 84,
         "h": 15
-      }
+      },
+      "locked": true
     },
     {
-      "id": 1797542850469.3298,
+      "id": 1797627491057.9636,
       "type": "text",
       "ribbon": "black",
       "x": 23.516949152542374,
-      "y": 56.91917822271324,
+      "y": 56.666652217056814,
       "w": 53.08077669450401,
       "h": 14.744660192917781,
       "size": 12,
@@ -157,14 +133,15 @@
         "h": 12.5
       },
       "name": "MULTI-DOSE",
-      "wrap": false
+      "wrap": false,
+      "locked": true
     },
     {
-      "id": 1797542850470.9692,
+      "id": 1797627491058.564,
       "type": "box",
       "ribbon": "black",
-      "x": 44.33335125084955,
-      "y": 48.28284327539318,
+      "x": 44.29524703894902,
+      "y": 48.03031033392402,
       "w": 11.333297498300894,
       "h": 39.84645977738399,
       "size": 12,
@@ -184,14 +161,19 @@
       },
       "aspectLocked": false,
       "name": "RUO BLACK BOX",
-      "snapTarget": "all"
+      "snapTarget": "all",
+      "groupId": 1797560046868.9272,
+      "groupName": "Group 2",
+      "groupColor": "#ffd166",
+      "groupCollapsed": false,
+      "locked": true
     },
     {
-      "id": 1797542850471.1882,
+      "id": 1797627491059.7087,
       "type": "text",
       "ribbon": "black",
-      "x": 14.406779661016945,
-      "y": 66.76766470006316,
+      "x": 14.368675449116417,
+      "y": 66.515131758594,
       "w": 71.26264910176717,
       "h": 19.795180306046436,
       "size": 12,
@@ -212,16 +194,21 @@
       },
       "name": "RUO",
       "wrap": false,
-      "cutout": true
+      "cutout": true,
+      "groupId": 1797560046868.9272,
+      "groupName": "Group 2",
+      "groupColor": "#ffd166",
+      "groupCollapsed": false,
+      "locked": true
     },
     {
-      "id": 1797542850472.5854,
+      "id": 1797627491060.5513,
       "type": "line",
       "ribbon": "black",
-      "x": 26.086580577716312,
-      "y": 72.97656838073026,
+      "x": 26.086580577716315,
+      "y": 72.97656838073024,
       "w": 47.82683884456737,
-      "h": 22.86989833246646,
+      "h": 22.869898332466462,
       "size": 12,
       "font": "Arial",
       "bold": false,
@@ -237,13 +224,14 @@
         "w": 65,
         "h": 0
       },
-      "strokeWidthMm": 0.3
+      "strokeWidthMm": 0.3,
+      "locked": true
     },
     {
-      "id": 1797542850473.4968,
+      "id": 1797627491061.5486,
       "type": "image",
       "ribbon": "black",
-      "x": 14.79796983212767,
+      "x": 14.213188834683196,
       "y": 73.0934327320839,
       "w": 28.989927188531546,
       "h": 8.153417021774498,
@@ -266,13 +254,20 @@
         "h": 22.5
       },
       "snapTarget": "manual",
-      "snap": true
+      "snap": true,
+      "groupId": 1797562201366.4495,
+      "groupName": "Group 1",
+      "groupColor": "#9ae6a3",
+      "groupCollapsed": false,
+      "groupSnapCenterX": true,
+      "groupSnapCenterY": true,
+      "locked": true
     },
     {
-      "id": 1797542850474.7095,
+      "id": 1797627491062.761,
       "type": "text",
       "ribbon": "black",
-      "x": 12.343780884020564,
+      "x": 11.758999886576094,
       "y": 82.47852189811061,
       "w": 33.6868848844435,
       "h": 10.73233876784316,
@@ -296,10 +291,17 @@
       "wrap": false,
       "aspectLocked": false,
       "textScaleX": 0.8929047139315363,
-      "textScaleY": 1.0240971011918578
+      "textScaleY": 1.0240971011918578,
+      "groupId": 1797562201366.4495,
+      "groupName": "Group 1",
+      "groupColor": "#9ae6a3",
+      "groupCollapsed": false,
+      "groupSnapCenterX": true,
+      "groupSnapCenterY": true,
+      "locked": true
     },
     {
-      "id": 1797542850477.23,
+      "id": 1797627491063.8855,
       "type": "text",
       "ribbon": "black",
       "x": 8.050847457627121,
@@ -323,10 +325,42 @@
         "y": 7,
         "w": 84,
         "h": 21
-      }
+      },
+      "locked": true
     },
     {
-      "id": 1797542850478.6213,
+      "id": 1797627491064.8447,
+      "type": "box",
+      "ribbon": "black",
+      "x": 40.79797330003403,
+      "y": 0.353533286803291,
+      "w": 18.40405339993194,
+      "h": 42.87676490944846,
+      "size": 12,
+      "font": "Arial",
+      "bold": false,
+      "color": "black",
+      "fill": "black",
+      "invert": false,
+      "rotate": 90,
+      "radius": 0,
+      "text": "",
+      "initialBounds": {
+        "x": 12,
+        "y": 15,
+        "w": 28.000000000000004,
+        "h": 25.200000000000006
+      },
+      "aspectLocked": false,
+      "name": "COMPOUND BLACK BOX",
+      "groupId": 1797559723856.631,
+      "locked": true,
+      "groupName": "Compound",
+      "groupColor": "#65c7ff",
+      "groupCollapsed": false
+    },
+    {
+      "id": 1797627491065.0977,
       "type": "text",
       "ribbon": "black",
       "x": 8.262711864406775,
@@ -351,10 +385,15 @@
       },
       "name": "Compound",
       "wrap": false,
-      "cutout": true
+      "cutout": true,
+      "groupId": 1797559723856.631,
+      "locked": true,
+      "groupName": "Compound",
+      "groupColor": "#65c7ff",
+      "groupCollapsed": false
     },
     {
-      "id": 1797542900334.2292,
+      "id": 1797627491066.2378,
       "type": "qr",
       "ribbon": "black",
       "x": 54.73731968707551,
@@ -369,7 +408,7 @@
       "invert": false,
       "rotate": 0,
       "radius": 0,
-      "text": "https://example.com",
+      "text": "https://calitideslabs.com/",
       "initialBounds": {
         "x": 31,
         "y": 40.5,
@@ -379,7 +418,7 @@
       "name": "QR"
     },
     {
-      "id": 1797542850475.0273,
+      "id": 1797627491067.539,
       "type": "text",
       "ribbon": "black",
       "x": 16.495017346814436,
@@ -407,16 +446,23 @@
       "aspectLocked": false,
       "textScaleX": 0.6921021555972564,
       "textScaleY": 0.8313255862686225,
-      "snapTarget": "all"
+      "snapTarget": "all",
+      "groupId": 1797566748543.5796,
+      "groupName": "Group 3",
+      "groupColor": "#dda1ff",
+      "groupCollapsed": false,
+      "groupSnapCenterX": true,
+      "groupSnapCenterY": true,
+      "locked": true
     },
     {
-      "id": 1797542968864.3806,
+      "id": 1797627491068.2317,
       "type": "text",
       "ribbon": "black",
       "x": 14.462424951817173,
       "y": 92.76119018823864,
       "w": 29.959587377403437,
-      "h": 5.349926317393471,
+      "h": 5.3499263173934715,
       "size": 9,
       "font": "Arial",
       "bold": true,
@@ -435,10 +481,17 @@
         "y": 72,
         "w": 84,
         "h": 15
-      }
+      },
+      "groupId": 1797566748543.5796,
+      "groupName": "Group 3",
+      "groupColor": "#dda1ff",
+      "groupCollapsed": false,
+      "groupSnapCenterX": true,
+      "groupSnapCenterY": true,
+      "locked": true
     },
     {
-      "id": 1797543263856.8584,
+      "id": 1797627491069.7878,
       "type": "image",
       "ribbon": "black",
       "x": 10,
@@ -463,7 +516,20 @@
         "w": 80,
         "h": 13.333333333333332
       },
-      "name": "LOGO"
+      "name": "LOGO",
+      "hidden": false,
+      "locked": true
     }
-  ]
+  ],
+  "rotation": "0",
+  "fit": "contain",
+  "customPrintMode": "ribbon",
+  "importPrintMode": "ribbon",
+  "labelStockColor": "#ffffff",
+  "labelStockEnabled": true,
+  "labelStockPreset": "silver",
+  "stockGradientStart": "#f3c6dd",
+  "stockGradientEnd": "#a3c8ec",
+  "stockGradientDirection": "diagonal",
+  "backgroundBounds": null
 }
