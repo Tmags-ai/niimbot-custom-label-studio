@@ -2110,6 +2110,44 @@ const vialLayerTypes=[['compoundName','Compound name'],['expiryDate','Expiry dat
 function isVialLayer(layer){
  return layer.type==='text'&&vialLayerTypes.some(([field])=>field===layer.vialField);
 }
+const builtInCompoundTemplateNames=new Set(["01-weekly-tracker-portrait.json","02-vial-information-landscape.json","03-powder-vial-landscape.json","04-pen-information-portrait.json","05-storage-details-landscape.json","06-bold-vial-landscape.json","07-retatrutide-blue-brand-landscape.json","08-ara-290-peptide-landscape.json","09-tirzepatide-weekly-four-conversions-landscape.json","10-tirzepatide-vial-three-conversions-landscape.json","11-fat-blaster-50x30-landscape.json","12-reta-wellness-performance-50x30-landscape.json","13-pen-label-main-portrait.json","ara-290-peptide-landscape.json","reta-wellness-performance-50x30-landscape.json","pen-with-chart-portrait.json"]);
+function existingCompoundTitle(items,knownTemplate=false){
+ const textLayers=items.filter(layer=>layer.type==='text'&&!layer.vialField);
+ const candidates=[
+  textLayers.filter(layer=>/^compound(?:\s+name)?$/i.test(String(layer.name||'').trim())),
+  textLayers.filter(layer=>/^compound(?:\s*\n\s*injection)?$/i.test(String(layer.text||'').trim()))
+ ];
+ if(knownTemplate){
+  candidates.push(textLayers.filter(layer=>/^(title|product)$/i.test(layer.name||'')));
+  candidates.push(textLayers.filter(layer=>/^(?:retatrutide|tirzepatide|ara-290|tesamorelin|ghk-cu|cjc[- ]?1295\s*\/\s*ipa?|reta|fat blaster)(?:\s*\n\s*injection)?$/i.test(String(layer.text||'').trim())));
+ }
+ return candidates.find(group=>group.length===1)?.[0]||null;
+}
+function compoundTitleValue(layer){
+ return String(layer.text||'').trim().replace(/\s*\n\s*injection$/i,'').trim()||'Compound';
+}
+function connectCompoundTitle(layer){
+ const title=compoundTitleValue(layer);
+ layer.vialField='compoundName';
+ if(/\n\s*injection$/i.test(String(layer.text||'').trim()))layer.vialStyle='compound-injection';
+ else if(/[A-Z]/.test(title)&&title===title.toUpperCase())layer.vialStyle='compound-uppercase';
+ else delete layer.vialStyle;
+ return title;
+}
+function restoreCompoundLink(items,savedVial,filename){
+ let layer=items.find(item=>item.type==='text'&&item.vialField==='compoundName');
+ if(!layer){
+  layer=existingCompoundTitle(items,builtInCompoundTemplateNames.has(String(filename||'').toLowerCase()));
+  if(layer)connectCompoundTitle(layer);
+ }
+ if(!layer)return savedVial;
+ return {...(savedVial||{}),vialCompoundName:savedVial?.vialCompoundName??compoundTitleValue(layer)};
+}
+function selectedCompoundTarget(){
+ const existing=existingCompoundTitle(studio.items);
+ if(existing)return existing;
+ return studio.items.find(layer=>layer.id===studio.selected&&layer.type==='text'&&!layer.vialField)||null;
+}
 function isReconstitutedLayer(layer){
  return layer.type==='text'&&!!(layer.reconstitutedDate||layer.name==='Reconstituted date and time');
 }
@@ -2390,7 +2428,7 @@ function updateVialLayerLinks(){
  const values=vialLayerValues(vialInputs());
  const added=field=>studio.items.some(layer=>isVialLayer(layer)&&layer.vialField===field);
  $('vialCompoundLayer').disabled=false;
- $('vialCompoundLayer').textContent=added('compoundName')?'Select linked compound name layer':'Add compound name layer';
+ $('vialCompoundLayer').textContent=added('compoundName')?'Select linked compound name layer':selectedCompoundTarget()?'Link existing text as compound name':'Add compound name layer';
  $('vialExpiryLayer').disabled=!values.expiryDate||added('expiryDate');
  $('vialSummaryLayer').disabled=!values.vialSummary||added('vialSummary');
  $('vialSummaryPen').disabled=added('vialSummary');
@@ -2473,6 +2511,13 @@ $('vialCompoundLayer').onclick=()=>{
  if(batch.running)return;
  const layer=studio.items.find(item=>isVialLayer(item)&&item.vialField==='compoundName');
  if(layer){studio.selected=layer.id;selection();$('layerEditorTitle').focus();return;}
+ const target=selectedCompoundTarget();
+ if(target){
+  recordLayerEdit();
+  const title=connectCompoundTitle(target),field=$('vialCompoundName');
+  if(!field.value.trim()||field.value.trim()==='Compound')field.value=title;
+  studio.selected=target.id;lastVialInputs=vialInputs();refreshVialCalc();selection();$('layerEditorTitle').focus();return;
+ }
  addVialLayers(['compoundName'],{name:'Compound name',size:16,bold:true,wrap:false});
 };
 $('vialExpiryLayer').onclick=()=>addVialLayers(['expiryDate'],{name:'Expiry date',size:9,wrap:false});
@@ -2748,7 +2793,7 @@ async function importEditableProject(file,remember=true){
   if(!savedOrientation){
    legacyImportBounds={orientation:orientation.value,layers:new Map(validItems.map(({id,x,y,w,h})=>[id,{x,y,w,h}]))};
   }
-  restoreVialInputs(data.vialCalc);
+  restoreVialInputs(restoreCompoundLink(studio.items,data.vialCalc,file.name));
   $('vialCalc').open=$('vialProtocolEnabled').checked||studio.items.some(isVialLayer);
   if(typeof data.backgroundImage==='string'&&data.backgroundImage.startsWith('data:image/')){
    const background=new Image();background.src=data.backgroundImage;await background.decode();finished=background;
