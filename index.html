@@ -188,7 +188,7 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <optgroup label="Basic"><option value="auto">Auto / default</option><option value="white">White</option><option value="clear">Clear</option><option value="matte-black">Matte Black</option><option value="gloss-black">Gloss Black</option></optgroup>
 <optgroup label="Metallic and special finishes"><option value="silver">Silver</option><option value="matte-silver">Matte Silver</option><option value="brushed-silver">Brushed Silver</option><option value="hologram">Laser Silver / Hologram</option><option value="diamond-laser">Diamond Laser</option><option value="heart-laser">Heart Laser</option><option value="gold">Gold</option><option value="glitter-gold">Transparent Glitter Gold</option><option value="pearl-pink">Gradient Pearl Pink</option></optgroup>
 <optgroup label="Colored stock"><option value="purple">Purple (Flex / Vial)</option><option value="kraft">Kraft</option><option value="yellow">Yellow</option></optgroup>
-<optgroup label="Preprinted vial stock"><option value="vial-stripe-blue">Vial Stripe — Blue</option><option value="vial-stripe-red">Vial Stripe — Red</option><option value="vial-stripe-green">Vial Stripe — Green</option></optgroup>
+<optgroup label="Preprinted vial stock (40 × 20 mm)"><option value="vial-stripe-blue">Vial Stripe — Blue</option><option value="vial-stripe-red">Vial Stripe — Red</option><option value="vial-stripe-green">Vial Stripe — Green</option></optgroup>
 <optgroup label="Custom"><option value="custom">Custom solid color</option><option value="gradient">Custom gradient</option></optgroup>
 </select>
 <div id="stockPicker" class="stock-picker" hidden><button id="stockPresetButton" type="button" class="secondary" aria-haspopup="listbox" aria-expanded="false" aria-controls="stockPresetMenu"><canvas id="selectedStockSwatch" class="stock-swatch" width="64" height="32" aria-hidden="true"></canvas><span id="selectedStockName">Auto / default</span><span aria-hidden="true" class="stock-chevron">▾</span></button><div id="stockPresetMenu" popover="auto" role="listbox" aria-label="Label stock presets"></div></div>
@@ -1087,9 +1087,9 @@ const stockFinishes={
  'purple':['#b58ad7'],'kraft':['#c1a17a'],'yellow':['#ffdb45']
 };
 const vialStripeColors={
- 'vial-stripe-blue': ['#1765b5','#c6e3ed'],
- 'vial-stripe-red': ['#c7262e','#f0d0d0'],
- 'vial-stripe-green': ['#268246','#c9e7d9']
+ 'vial-stripe-blue': ['#286fb2','#adcee8'],
+ 'vial-stripe-red': ['#c0181d','#f6bbb6'],
+ 'vial-stripe-green': ['#298856','#b3dcc8']
 };
 let stockPreviewSuppressed=false;
 let stockTextureCache=null;
@@ -1147,8 +1147,10 @@ function vialStripeStock(g,preset){
  const portrait=h>w;
  if(portrait){paint.translate(w,0);paint.rotate(Math.PI/2);}
  const labelW=portrait?h:w,labelH=portrait?w:h;
- paint.fillStyle=stripe;paint.fillRect(0,0,labelW*.045,labelH);
- paint.fillStyle=highlight;paint.fillRect(labelW*.14,labelH*.43,labelW*.56,labelH*.09);
+ // Dimensions estimated in mm from the supplied 40 × 20 mm stock photo.
+ const xScale=labelW/40,yScale=labelH/20;
+ paint.fillStyle=stripe;paint.fillRect(0,0,2*xScale,labelH);
+ paint.fillStyle=highlight;paint.fillRect(4.5*xScale,10*yScale,27*xScale,3.2*yScale);
  return g.createPattern(canvas,'no-repeat');
 }
 function stockPaperStyle(g,selected,fallback='#fff'){
