@@ -620,7 +620,7 @@ function selectGroup(members){
  selection();
 }
 function removeGroupMetadata(layer){
- delete layer.groupId;delete layer.groupName;delete layer.groupColor;delete layer.groupCollapsed;
+ delete layer.groupId;delete layer.groupName;delete layer.groupColor;delete layer.groupCollapsed;delete layer.groupSnapCenterX;delete layer.groupSnapCenterY;
 }
 function updateGroupMembership(group,mode,layers){
  const candidates=layers.filter(layer=>mode==='add'?layer.groupId!==group.groupId:layer.groupId===group.groupId);
@@ -628,7 +628,7 @@ function updateGroupMembership(group,mode,layers){
  const groupName=group.groupName;
  recordLayerEdit();
  for(const layer of candidates){
-  if(mode==='add')Object.assign(layer,{groupId:group.groupId,groupName:group.groupName,groupColor:group.groupColor,groupCollapsed:group.groupCollapsed});
+  if(mode==='add')Object.assign(layer,{groupId:group.groupId,groupName:group.groupName,groupColor:group.groupColor,groupCollapsed:group.groupCollapsed,groupSnapCenterX:group.groupSnapCenterX,groupSnapCenterY:group.groupSnapCenterY});
   else removeGroupMetadata(layer);
   checkedLayers.delete(layer.id);
  }
@@ -702,16 +702,46 @@ function makeGroupHeader(members,selected){
  const duplicate=document.createElement('button');duplicate.type='button';duplicate.textContent='Duplicate group';
  duplicate.setAttribute('aria-label','Duplicate group '+group.groupName);
  duplicate.onclick=()=>duplicateLayerGroup(group.groupId);
- header.append(collapse,select,rename,addChecked,removeChecked,duplicate);
+ const rotate=document.createElement('button');rotate.type='button';rotate.textContent='Rotate 90°';
+ rotate.setAttribute('aria-label','Rotate '+group.groupName+' 90 degrees');
+ rotate.disabled=members.some(item=>item.locked);
+ rotate.onclick=()=>rotateSelectedGroup(group.groupId,90);
+ header.append(collapse,select,rename,addChecked,removeChecked,duplicate,rotate);
  return header;
 }
 function selectedGroup(layer){
  return layer?.groupId?studio.items.filter(item=>item.groupId===layer.groupId):[layer].filter(Boolean);
 }
 function layerPositionLocked(layer){return selectedGroup(layer).some(item=>item.locked);}
+function rotatedLayerBounds(layer){
+ const size=dims(),ratio=size.h_px/size.w_px;
+ const angle=(Number(layer.rotate)||0)*Math.PI/180;
+ const cos=Math.abs(Math.cos(angle)),sin=Math.abs(Math.sin(angle));
+ const w=layer.w*cos+layer.h*ratio*sin,h=layer.h*cos+layer.w/ratio*sin;
+ return {x:layer.x+layer.w/2-w/2,y:layer.y+layer.h/2-h/2,w,h};
+}
 function groupBounds(members){
- const x=Math.min(...members.map(item=>item.x)),y=Math.min(...members.map(item=>item.y));
- return {x,y,w:Math.max(1,...members.map(item=>item.x+item.w-x)),h:Math.max(1,...members.map(item=>item.y+item.h-y))};
+ const bounds=members.map(rotatedLayerBounds);
+ const x=Math.min(...bounds.map(item=>item.x)),y=Math.min(...bounds.map(item=>item.y));
+ return {x,y,w:Math.max(1,...bounds.map(item=>item.x+item.w-x)),h:Math.max(1,...bounds.map(item=>item.y+item.h-y))};
+}
+function rotateGroupMembers(group,degrees){
+ const size=dims(),cx=group.bounds.x+group.bounds.w/2,cy=group.bounds.y+group.bounds.h/2;
+ const angle=degrees*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+ for(const {item,bounds:old} of group.members){
+  const dx=(old.x+old.w/2-cx)*size.w_px/100,dy=(old.y+old.h/2-cy)*size.h_px/100;
+  item.x=cx+(dx*cos-dy*sin)/size.w_px*100-old.w/2;
+  item.y=cy+(dx*sin+dy*cos)/size.h_px*100-old.h/2;
+  item.rotate=((Number(old.rotate)||0)+degrees)%360;
+ }
+}
+function rotateSelectedGroup(groupId,degrees){
+ if(batch.running)return;
+ const members=layerGroups().get(groupId);
+ if(!members?.length||members.some(item=>item.locked)){status('Unlock group members before rotating.');return;}
+ const layer=members.find(layerVisible)||members[0],group=groupDragState(layer);
+ if(!group){recordLayerEdit();layer.rotate=((Number(layer.rotate)||0)+degrees)%360;selectGroup(members);return;}
+ recordLayerEdit();rotateGroupMembers(group,degrees);selectGroup(members);
 }
 function groupDragState(layer){
  const members=selectedGroup(layer);
@@ -734,7 +764,7 @@ $('groupLayers').onclick=()=>{
  const groups=initializeGroupMetadata();
  const members=new Set(layers.flatMap(selectedGroup)),groupId=Date.now()+Math.random();
  const groupName=nextGroupName(groups),groupColor=nextGroupColor(groups);
- for(const layer of members)Object.assign(layer,{groupId,groupName,groupColor,groupCollapsed:false});
+ for(const layer of members)Object.assign(layer,{groupId,groupName,groupColor,groupCollapsed:false,groupSnapCenterX:true,groupSnapCenterY:true});
  checkedLayers.clear();studio.selected=layers[0].id;selection();
 };
 $('ungroupLayers').onclick=()=>{
@@ -1035,7 +1065,7 @@ render=function(){
 function selection(){preserveLayerDimensions();syncQrDimensions();const el=studio.items.find(e=>e.id===studio.selected);$('props').style.display=el?'block':'none';if(el){
  for(const id of ['px','py','pw','ph','protate','centerItemX','centerItemY','centerItemBoth','resetSelectedSize','fitSelectedContent'])$(id).disabled=layerPositionLocked(el);
  $('delete').disabled=!!el.locked;
-if(['qr','square','circle'].includes(el.type)){const d=dims();el.h=el.w*d.w_px/d.h_px;}$('aspectlock').checked=['qr','square','circle'].includes(el.type)?true:el.aspectLocked!==false;$('aspectlock').disabled=['qr','square','circle'].includes(el.type);$('pribbon').value=ribbonFor(el);$('layerName').value=el.name||'';$('proptext').value=el.text||'';$('proptext').readOnly=isVialLayer(el);$('textAlignmentControl').hidden=el.type!=='text';$('textWrapControl').hidden=el.type!=='text';$('pwrap').checked=el.wrap!==false;$('palign').value=textAlignment(el.align);for(const [id,key] of [['px','x'],['py','y'],['pw','w'],['ph','h'],['psize','size'],['protate','rotate'],['pradius','radius']])$(id).value=el[key]??0;$('pfont').value=el.font||'Arial';$('pbold').checked=!!el.bold;$('psnap').checked=layerSnapEnabled(el);$('snapCenterX').checked=el.snapCenterX!==false;$('snapCenterY').checked=el.snapCenterY!==false;$('snaptarget').innerHTML='<option value="all">Nearest layer (automatic)</option><option value="manual">Manual snap box</option>';studio.items.filter(x=>x.id!==el.id&&(!el.groupId||x.groupId!==el.groupId)).forEach(x=>{const option=document.createElement('option');option.value=String(x.id);option.textContent=x.groupId?x.groupName+' · '+layerLabel(x):layerLabel(x);$('snaptarget').append(option)});$('snaptarget').value=layerSnapTarget(el);$('pcolor').value=el.color||'black';$('pfill').value=el.fill||'none';$('pstroke').value=el.strokeStyle||'solid';$('pimageWhite').checked=!!el.lightInk;$('pimageWhite').disabled=el.type!=='image';$('pstroke').disabled=el.type!=='line'&&!outlinedShapes.includes(el.type);$('pstrokeWidth').disabled=$('pstroke').disabled;$('pstrokeWidth').value=strokeWidthMm(el.strokeWidthMm)??'';$('pcutout').checked=!!el.cutout;$('pribbon').disabled=!!el.cutout;$('pinvert').checked=!!el.invert;$('protate').value=el.rotate||0;$('pradius').value=el.radius||0;$('pradius').disabled=!['box','square','triangle','hexagon'].includes(el.type);}updateVialLayerLinks();$('layersEmpty').hidden=studio.items.length>0;$('layers').innerHTML='';
+if(['qr','square','circle'].includes(el.type)){const d=dims();el.h=el.w*d.w_px/d.h_px;}$('aspectlock').checked=['qr','square','circle'].includes(el.type)?true:el.aspectLocked!==false;$('aspectlock').disabled=['qr','square','circle'].includes(el.type);$('pribbon').value=ribbonFor(el);$('layerName').value=el.name||'';$('proptext').value=el.text||'';$('proptext').readOnly=isVialLayer(el);$('textAlignmentControl').hidden=el.type!=='text';$('textWrapControl').hidden=el.type!=='text';$('pwrap').checked=el.wrap!==false;$('palign').value=textAlignment(el.align);for(const [id,key] of [['px','x'],['py','y'],['pw','w'],['ph','h'],['psize','size'],['protate','rotate'],['pradius','radius']])$(id).value=el[key]??0;$('pfont').value=el.font||'Arial';$('pbold').checked=!!el.bold;$('psnap').checked=layerSnapEnabled(el);$('snapCenterX').checked=centerSnapEnabled(el,'snapCenterX');$('snapCenterY').checked=centerSnapEnabled(el,'snapCenterY');$('snaptarget').innerHTML='<option value="all">Nearest layer (automatic)</option><option value="manual">Manual snap box</option>';studio.items.filter(x=>x.id!==el.id&&(!el.groupId||x.groupId!==el.groupId)).forEach(x=>{const option=document.createElement('option');option.value=String(x.id);option.textContent=x.groupId?x.groupName+' · '+layerLabel(x):layerLabel(x);$('snaptarget').append(option)});$('snaptarget').value=layerSnapTarget(el);$('pcolor').value=el.color||'black';$('pfill').value=el.fill||'none';$('pstroke').value=el.strokeStyle||'solid';$('pimageWhite').checked=!!el.lightInk;$('pimageWhite').disabled=el.type!=='image';$('pstroke').disabled=el.type!=='line'&&!outlinedShapes.includes(el.type);$('pstrokeWidth').disabled=$('pstroke').disabled;$('pstrokeWidth').value=strokeWidthMm(el.strokeWidthMm)??'';$('pcutout').checked=!!el.cutout;$('pribbon').disabled=!!el.cutout;$('pinvert').checked=!!el.invert;$('protate').value=el.rotate||0;$('pradius').value=el.radius||0;$('pradius').disabled=!['box','square','triangle','hexagon'].includes(el.type);}updateVialLayerLinks();$('layersEmpty').hidden=studio.items.length>0;$('layers').innerHTML='';
  const groups=initializeGroupMetadata(),shownHeaders=new Set();
  const selectedGroupId=studio.items.find(item=>item.id===studio.selected)?.groupId;
  studio.items.slice().reverse().forEach(el=>{
@@ -1057,7 +1087,7 @@ if(['qr','square','circle'].includes(el.type)){const d=dims();el.h=el.w*d.w_px/d
  }
  for(const [txt,dir] of [['↑',1],['↓',-1]]){let b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-label',dir===1?'Move layer up':'Move layer down');b.onclick=()=>{let i=studio.items.indexOf(el),j=i+dir;if(j>=0&&j<studio.items.length){recordLayerEdit();[studio.items[i],studio.items[j]]=[studio.items[j],studio.items[i]];selection();render();}};div.append(b)}$('layers').append(div)});render();}
 $('aspectlock').addEventListener('change',()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();el.aspectLocked=$('aspectlock').checked;}});
-for(const [id,key] of [['snapCenterX','snapCenterX'],['snapCenterY','snapCenterY']])$(id).addEventListener('change',()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();for(const member of selectedGroup(el))member[key]=$(id).checked;}});
+for(const [id,key] of [['snapCenterX','snapCenterX'],['snapCenterY','snapCenterY']])$(id).addEventListener('change',()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();for(const member of selectedGroup(el))member[el.groupId?(key==='snapCenterX'?'groupSnapCenterX':'groupSnapCenterY'):key]=$(id).checked;}});
 function textAlignment(value){
  return ['left','center','right','justify'].includes(value)?value:'left';
 }
@@ -1224,6 +1254,9 @@ function layerSnapTarget(el){
 function layerSnapEnabled(el){
  return el.snap??(layerSnapTarget(el)==='manual');
 }
+function centerSnapEnabled(layer,key){
+ return layer.groupId?layer[key==='snapCenterX'?'groupSnapCenterX':'groupSnapCenterY']!==false:layer[key]!==false;
+}
 function groupOrLayerCenter(layer,bounds=null){
  const members=selectedGroup(layer);
  if(members.length<2)return visibleContentCenter(layer);
@@ -1231,7 +1264,9 @@ function groupOrLayerCenter(layer,bounds=null){
  return {x:box.x+box.w/2,y:box.y+box.h/2};
 }
 function snapDraggedLayer(el,selected=el,group=null){
- const threshold=2.5;
+ const rect=c.getBoundingClientRect();
+ const thresholdX=group?Math.max(2.5,1000/Math.max(1,rect.width)):2.5;
+ const thresholdY=group?Math.max(2.5,1000/Math.max(1,rect.height)):2.5;
  snapGuides={};
  const visible=group?groupOrLayerCenter(selected,el):visibleContentCenter(el);
  let target=null,bestDistance=Infinity;
@@ -1244,15 +1279,16 @@ function snapDraggedLayer(el,selected=el,group=null){
    if(candidate===selected||(selected.groupId&&candidate.groupId===selected.groupId)||!layerVisible(candidate)||(targetId!=='all'&&String(candidate.id)!==targetId))continue;
    const center=groupOrLayerCenter(candidate);
    const dx=center.x-visible.x,dy=center.y-visible.y;
-   if(Math.abs(dx)>threshold&&Math.abs(dy)>threshold)continue;
+   if(Math.abs(dx)>thresholdX&&Math.abs(dy)>thresholdY)continue;
    const distance=Math.hypot(dx,dy);
    if(distance<bestDistance){target=center;bestDistance=distance;}
   }
  }
  for(const [axis,setting] of [['x','snapCenterX'],['y','snapCenterY']]){
+  const threshold=axis==='x'?thresholdX:thresholdY;
   const delta=target?target[axis]-visible[axis]:Infinity;
   if(Math.abs(delta)<=threshold){el[axis]+=delta;snapGuides[axis]=target[axis];}
-  else if(selected[setting]!==false&&Math.abs(50-visible[axis])<=threshold){el[axis]+=50-visible[axis];snapGuides[axis]=50;}
+  else if(centerSnapEnabled(selected,setting)&&Math.abs(50-visible[axis])<=threshold){el[axis]+=50-visible[axis];snapGuides[axis]=50;}
  }
 }
 function centerSelected(axis){
@@ -1292,7 +1328,7 @@ $('elementfile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let dat
  if(lightInk)status('Detected white/light artwork. Assigned White ribbon and preserved transparent background. Change ribbon color in layer properties if needed.');};im.src=data;e.target.value='';};
 for(const [id,key] of [['px','x'],['py','y'],['pw','w'],['ph','h'],['psize','size'],['protate','rotate'],['pradius','radius'],['pfont','font'],['pbold','bold'],['proptext','text']])$(id).addEventListener('input',()=>{let el=studio.items.find(e=>e.id===studio.selected);if(!el||(key==='text'&&isVialLayer(el))||(['x','y','w','h','rotate'].includes(key)&&layerPositionLocked(el)))return;const textResize=el.type==='text'&&['w','h'].includes(key);if(textResize&&!(Number($(id).value)>0&&Number.isFinite(Number($(id).value))))return;const previous=textResize?{...el}:null;recordLayerEdit(id);el[key]=id==='pbold'?$(id).checked:['font','text'].includes(key)?$(id).value:Number($(id).value);if(textResize&&!$('aspectlock').checked)resizeTextAxis(el,previous,key);if(['qr','square','circle'].includes(el.type)&&['w','h'].includes(key)){const d=dims(),ratio=d.w_px/d.h_px;if(key==='w'){el.h=el.w*ratio;$('ph').value=el.h.toFixed(2)}else{el.w=el.h/ratio;$('pw').value=el.w.toFixed(2)}}if(el.type==='image'&&$('aspectlock').checked&&['w','h'].includes(key)){const ratio=el.aspect||(el.img?el.img.naturalWidth/el.img.naturalHeight:1);const labelW=Number($('width').value)||50,labelH=Number($('height').value)||30;if(key==='w'){el.h=el.w/ratio*labelW/labelH;$('ph').value=el.h.toFixed(2)}else{el.w=el.h*ratio*labelH/labelW;$('pw').value=el.w.toFixed(2)}}if(key==='text'&&el.type==='qr')makeQR(el);render();});
 $('psnap').onchange=()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();for(const member of selectedGroup(el))member.snap=$('psnap').checked;}};$('snaptarget').onchange=()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();for(const member of selectedGroup(el)){member.snapTarget=$('snaptarget').value;member.snap=true;}$('psnap').checked=true;}};
-$('duplicate').onclick=()=>{let el=studio.items.find(e=>e.id===studio.selected);if(el){const {vialField,groupId,groupName,groupColor,groupCollapsed,locked,...copy}=el;add(el.type,{...copy,id:Date.now()+Math.random(),x:el.x+5,y:el.y+5,snapTarget:'all'});}};
+$('duplicate').onclick=()=>{let el=studio.items.find(e=>e.id===studio.selected);if(el){const {vialField,groupId,groupName,groupColor,groupCollapsed,groupSnapCenterX,groupSnapCenterY,locked,...copy}=el;add(el.type,{...copy,id:Date.now()+Math.random(),x:el.x+5,y:el.y+5,snapTarget:'all'});}};
 $('layerName').addEventListener('input',()=>{
  const layer=studio.items.find(item=>item.id===studio.selected);
  const name=$('layerName').value.trim();
@@ -1421,7 +1457,7 @@ new ResizeObserver(updateResizeOverlay).observe(c);
 const resizeHandles=['nw','ne','sw','se'].map(corner=>{const h=document.createElement('span');h.dataset.corner=corner;h.style.cssText='position:absolute;width:12px;height:12px;background:#fff;border:2px solid #1685f5;border-radius:3px;box-sizing:border-box;pointer-events:none;';h.style.left=corner.includes('w')?'-7px':'calc(100% - 5px)';h.style.top=corner.includes('n')?'-7px':'calc(100% - 5px)';resizeOverlay.appendChild(h);return h;});
 const rotateHandle=document.createElement('span');
 rotateHandle.title='Drag to rotate. Snaps near right angles; hold Shift to snap to 90° increments.';
-rotateHandle.style.cssText='position:absolute;right:-27px;top:-27px;width:16px;height:16px;border:2px solid #1685f5;background:#fff;border-radius:50%;box-sizing:border-box;pointer-events:none;display:none;';
+rotateHandle.style.cssText='position:absolute;right:-27px;top:-27px;width:16px;height:16px;border:2px solid #1685f5;background:#fff;border-radius:50%;box-sizing:border-box;pointer-events:auto;cursor:grab;touch-action:none;display:none;';
 rotateHandle.innerHTML='<span style="position:absolute;left:3px;top:-1px;color:#1685f5;font-size:12px">↻</span>';
 resizeOverlay.appendChild(rotateHandle);
 let backgroundBounds=null,backgroundSelected=false;
@@ -1430,7 +1466,7 @@ function updateResizeOverlay(){
  previewParent.style.setProperty('--preview-aspect',c.width/Math.max(1,c.height));
  updateSnapBoxOverlay();updateSnapGuides();updateGroupMemberOverlay();
  const b=drawingSnapBox?null:activeBounds();if(!b){resizeOverlay.style.display='none';return;}
- rotateHandle.style.display=backgroundSelected||selectedGroup(studio.items.find(el=>el.id===studio.selected)).length>1?'none':'block';
+ rotateHandle.style.display=backgroundSelected?'none':'block';
  const rect=c.getBoundingClientRect(),pr=previewParent.getBoundingClientRect();
  const selected=studio.items.find(item=>item.id===studio.selected);
  resizeOverlay.style.borderColor=selected?.groupId&&layerGroupColors.includes(selected.groupColor)?selected.groupColor:'#1685f5';
@@ -1443,6 +1479,15 @@ function snappedLayerRotation(angle,force=false){
 }
 c.addEventListener('dblclick',()=>{const layer=studio.items.find(item=>item.id===studio.selected);if(customTabActive&&layer?.type==='text'&&!isVialLayer(layer)){const value=prompt('Edit label text',layer.text||'');if(value!==null){recordLayerEdit();layer.text=value;selection();}}});
 function point(e){let r=c.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100};}
+function startRotationDrag(e,current){
+ const layer=studio.items.find(item=>item.id===studio.selected);if(!layer||layerPositionLocked(layer)||!current)return;
+ const rect=c.getBoundingClientRect(),p=point(e),group=groupDragState(layer);
+ const centerX=(current.x+current.w/2)*rect.width/100,centerY=(current.y+current.h/2)*rect.height/100;
+ const startAngle=Math.atan2(p.y*rect.height/100-centerY,p.x*rect.width/100-centerX);
+ studio.drag={mode:'rotate',group,startAngle,initialRotation:group?0:Number(layer.rotate)||0,centerX,centerY};
+ c.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();
+}
+rotateHandle.addEventListener('pointerdown',e=>{if(!drawingSnapBox&&!backgroundSelected&&e.button===0)startRotationDrag(e,activeBounds());});
 c.addEventListener('pointerdown',e=>{
  if(drawingSnapBox&&snapArtworkAvailable()){
   if(!e.isPrimary||e.button!==0)return;
@@ -1452,14 +1497,11 @@ c.addEventListener('pointerdown',e=>{
  if(importTabActive&&isRibbonImport())return;
  const p=point(e);const current=activeBounds();
  const threshold=1.9;
- if(current&&!backgroundSelected&&selectedGroup(studio.items.find(el=>el.id===studio.selected)).length===1){
+ if(current&&!backgroundSelected){
   const rect=c.getBoundingClientRect(),sx=100/rect.width,sy=100/rect.height;
   const handleX=current.x+current.w+19*sx,handleY=current.y-19*sy;
   if(Math.abs((p.x-handleX)/sx)<15&&Math.abs((p.y-handleY)/sy)<15){
-   const cx=(current.x+current.w/2)*rect.width/100,cy=(current.y+current.h/2)*rect.height/100;
-   const startAngle=Math.atan2((p.y*rect.height/100)-cy,(p.x*rect.width/100)-cx);
-   studio.drag={mode:'rotate',startAngle,initialRotation:Number(current.rotate)||0,centerX:cx,centerY:cy};
-   c.setPointerCapture(e.pointerId);return;
+   startRotationDrag(e,current);return;
   }
  }
  if(current){
@@ -1467,7 +1509,11 @@ c.addEventListener('pointerdown',e=>{
   const corner=Object.keys(corners).find(k=>Math.abs(p.x-corners[k][0])<threshold&&Math.abs(p.y-corners[k][1])<threshold);
   if(corner){const group=backgroundSelected?null:groupDragState(studio.items.find(el=>el.id===studio.selected));studio.drag={group,mode:'resize',corner,start:p,bounds:{...current},background:backgroundSelected,locked:!!group||(backgroundSelected?$('backgroundAspectLock').checked:($('aspectlock').checked||['qr','square','circle'].includes(current.type)))};c.setPointerCapture(e.pointerId);return;}
  }
- const hit=studio.items.slice().reverse().find(el=>layerVisible(el)&&p.x>=el.x-2&&p.x<=el.x+el.w+2&&p.y>=el.y-2&&p.y<=el.y+Math.max(el.h,5)+2);
+ const hit=studio.items.slice().reverse().find(el=>{if(!layerVisible(el))return false;const b=rotatedLayerBounds(el);return p.x>=b.x-2&&p.x<=b.x+b.w+2&&p.y>=b.y-2&&p.y<=b.y+Math.max(b.h,5)+2;});
+ const currentLayer=studio.items.find(el=>el.id===studio.selected);
+ if(!hit&&current&&currentLayer?.groupId&&!backgroundSelected&&p.x>=current.x&&p.x<=current.x+current.w&&p.y>=current.y&&p.y<=current.y+current.h){
+  const group=groupDragState(currentLayer);if(group){studio.drag={group,mode:'move',x:p.x-group.bounds.x,y:p.y-group.bounds.y};c.setPointerCapture(e.pointerId);return;}
+ }
  if(hit){backgroundSelected=false;studio.selected=hit.id;if(layerPositionLocked(hit)){selection();return;}const group=groupDragState(hit),bounds=group?.bounds||hit;studio.drag={group,mode:'move',x:p.x-bounds.x,y:p.y-bounds.y};c.setPointerCapture(e.pointerId);selection();}
  else if(finished&&!hasImportedRibbonComposition()){backgroundSelected=true;studio.selected=null;backgroundBounds=backgroundBounds||{x:0,y:0,w:100,h:100};studio.drag={mode:'move',x:p.x-backgroundBounds.x,y:p.y-backgroundBounds.y,background:true};c.setPointerCapture(e.pointerId);selection();}
  else{backgroundSelected=false;studio.selected=null;selection();}
@@ -1480,9 +1526,11 @@ window.addEventListener('pointermove',e=>{
  if(d.mode==='rotate'){
   const rect=c.getBoundingClientRect();
   const angle=Math.atan2(p.y*rect.height/100-d.centerY,p.x*rect.width/100-d.centerX);
-  el.rotate=snappedLayerRotation(d.initialRotation+(angle-d.startAngle)*180/Math.PI,e.shiftKey);
-  $('protate').value=el.rotate;
-  render();return;
+  const rotation=snappedLayerRotation(d.initialRotation+(angle-d.startAngle)*180/Math.PI,e.shiftKey);
+  if(d.group)rotateGroupMembers(d.group,rotation);else el.rotate=rotation;
+  $('protate').value=selected.rotate;
+  if(d.group){$('px').value=selected.x.toFixed(1);$('py').value=selected.y.toFixed(1);}
+  render();updateResizeOverlay();return;
  }
  if(d.mode==='resize'){
   const b=d.bounds,dx=p.x-d.start.x,dy=p.y-d.start.y;
