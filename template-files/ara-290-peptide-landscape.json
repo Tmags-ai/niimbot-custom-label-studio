@@ -191,13 +191,13 @@
       "ribbon": "black",
       "color": "black",
       "rotate": 0,
-      "text": "ARA-290",
+      "text": "COMPOUND",
       "size": 14.775652173913043,
       "font": "Russo One Embedded",
       "align": "center",
       "bold": true,
       "wrap": false,
-      "textScaleX": 1.09
+      "textScaleX": 0.9
     },
     {
       "id": 9,

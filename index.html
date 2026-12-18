@@ -1259,7 +1259,15 @@ function syncStockControls(){
  syncStockPicker();
 }
 for(const id of ['labelStockEnabled','labelStockPreset','labelStockColor','stockGradientStart','stockGradientEnd','stockGradientDirection']){
- $(id).addEventListener('input',()=>{syncStockControls();render();});
+ $(id).addEventListener('input',()=>{
+  if(id==='labelStockPreset'&&Object.hasOwn(vialStripeColors,$('labelStockPreset').value)){
+   const size=$('labelSizePreset');
+   if(size.value!=='40,20'||Number($('width').value)!==40||Number($('height').value)!==20){
+    size.value='40,20';size.dispatchEvent(new Event('change',{bubbles:true}));
+   }
+  }
+  syncStockControls();render();
+ });
 }
 syncStockControls();
 function previewStockUnderMonoInk(){

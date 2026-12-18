@@ -399,13 +399,13 @@
       "ribbon": "black",
       "color": "black",
       "rotate": 0,
-      "text": "RETA",
+      "text": "COMPOUND",
       "size": 25.20441176470588,
       "font": "Arial",
-      "align": "left",
+      "align": "center",
       "bold": true,
       "wrap": false,
-      "textScaleX": 0.96
+      "textScaleX": 0.52
     },
     {
       "id": 18,
