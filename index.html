@@ -1821,8 +1821,9 @@ async function rememberProject(name,project){
  await refreshRecentProjects();
 }
 async function refreshRecentProjects(){
- const list=$('recentProjects');list.replaceChildren();
+ const list=$('recentProjects');
  const records=(await projectStore('readonly',store=>store.getAll())).filter(row=>row.key.startsWith('recent:')).sort((a,b)=>b.updated-a.updated);
+ list.replaceChildren();
  for(const row of records.slice(0,10)){
   const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=row.name;
   button.onclick=async()=>{if(confirm('Open '+row.name+'? Your current draft will be replaced.'))await loadStoredProject(row);};
@@ -1935,7 +1936,7 @@ async function importEditableProject(file){
   studio.selected=null;selection();render();
   projectName=file.name;
   status('Imported '+studio.items.length+' editable layers from '+file.name+(fontWarnings?' ('+fontWarnings+' custom fonts could not load)':'')+'.');
-  rememberProject(projectName,editableProject()).catch(()=>{});
+  if(!file.name.endsWith('.draft.json'))rememberProject(projectName,editableProject()).catch(()=>{});
  }catch(err){
   console.error('Project import failed:',err);
   status('Project import failed: '+err.message);
