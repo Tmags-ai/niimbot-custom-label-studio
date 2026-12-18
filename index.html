@@ -50,7 +50,7 @@ html[data-theme="light"] .print-review{border-color:#a3b4ca;background:#eef5fc}
 .mobile-jump{display:none}@media(max-width:800px){.mobile-jump{display:inline-flex}main.studio-active>#previewPanel{height:auto;overflow:visible;display:block}main.studio-active #layerEditor{max-height:none;overflow:visible}main.studio-active #previewPanel .preview{--preview-height:clamp(110px,36dvh,320px)}}header{position:relative;padding:16px 5%}#themeToggle{position:absolute;right:5%;top:12px;margin:0}header h1{padding-right:125px}main{height:calc(100dvh - 150px)}
 @media(max-width:800px){header{padding:12px}header h1{padding-right:0;font-size:21px}#themeToggle{position:static;margin:6px 0 0}main{height:auto}}
 @media(min-width:801px){.studio-active #previewPanel .preview{--preview-height:clamp(120px,calc(100dvh - 510px),380px)}.studio-active #previewPanel .large-preview .preview{--preview-height:clamp(120px,calc(100dvh - 390px),440px)}}@media(max-width:800px){.studio-active #previewPanel .large-preview .preview{--preview-height:clamp(150px,46dvh,400px)}}
-#studioUpdateNotice{position:fixed;right:16px;bottom:16px;z-index:1000;max-width:min(420px,calc(100vw - 32px));padding:16px;background:#172238;color:#f1f5ff;border:1px solid #5794e6;border-radius:12px;box-shadow:0 8px 28px #0005}#studioUpdateNotice[hidden]{display:none}#studioUpdateMessage{font-weight:700;margin-bottom:8px}.studio-update-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.studio-update-actions button{margin:0;width:auto}.studio-update-actions a{color:#b9d6ff;font-size:13px}html[data-theme="light"] #studioUpdateNotice{background:white;color:#152337;border-color:#3674b5}html[data-theme="light"] .studio-update-actions a{color:#164e8c}</style><script src="./release-history.js?v=4" defer></script>
+#studioUpdateNotice{position:fixed;right:16px;bottom:16px;z-index:1000;max-width:min(420px,calc(100vw - 32px));padding:16px;background:#172238;color:#f1f5ff;border:1px solid #5794e6;border-radius:12px;box-shadow:0 8px 28px #0005}#studioUpdateNotice[hidden]{display:none}#studioUpdateMessage{font-weight:700;margin-bottom:8px}.studio-update-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.studio-update-actions button{margin:0;width:auto}.studio-update-actions a{color:#b9d6ff;font-size:13px}html[data-theme="light"] #studioUpdateNotice{background:white;color:#152337;border-color:#3674b5}html[data-theme="light"] .studio-update-actions a{color:#164e8c}.stock-preview-controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:6px 0 10px}.stock-preview-controls label{margin:0;font-size:12px;white-space:nowrap}.stock-preview-controls select{width:auto;max-width:100%;padding:5px 9px;font-size:12px}.stock-preview-controls input[type="color"]{width:32px;height:26px;padding:1px;margin:0}.stock-preview-controls>div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.stock-preview-controls>div[hidden]{display:none}</style><script src="./release-history.js?v=4" defer></script>
 </head><body><header><h1>NIIMBOT Custom Label Studio</h1><div class="hint" style="margin:6px 0 10px"><strong id="appVersion">Checking Studio version…</strong> · <time id="appReleaseDate"></time> · <a href="./changelog.html" style="color:inherit">What's new</a></div><button id="themeToggle" class="secondary" type="button" aria-pressed="false">Light theme</button><div style="color:#9cb0d0;margin-top:6px">Local label designer and direct Bluetooth printing</div>
 <a href="https://buymeacoffee.com/tmags" target="_blank" rel="noopener noreferrer"
 style="display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 16px;background:#ffdd64;color:#242424;border-radius:9px;text-decoration:none;font-weight:750"
@@ -73,7 +73,7 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <label for="customPrintMode">Print mode</label><select id="customPrintMode"><option value="mono">Black &amp; White</option><option value="ribbon">Multi-Ribbon</option></select>
 <strong id="customPrintHeading">Print this Custom Label Studio design</strong>
 <div id="monoPrintHelp"><small>Print all layers in one pass with a black ribbon on white labels. White objects knock out black backgrounds.</small></div>
-<div id="ribbonPrintOptions" hidden><small>Assign a ribbon color to each layer. Preview all colors together, then print one color at a time. Manually rewind and align the same labels before changing ribbons. Colors on screen are approximations; the printer still receives black artwork for the selected ribbon.</small><label for="ribbonPreview">Preview</label><select id="ribbonPreview"><option value="all">All colors (combined)</option><option value="black">Black only</option><option value="white">White only</option><option value="gold">Gold only</option><option value="red">Red only</option><option value="blue">Blue only</option><option value="green">Green only</option></select><label for="ribbonPrint">Ribbon installed / print color</label><select id="ribbonPrint"><option value="black">Black</option><option value="white">White</option><option value="gold">Gold</option><option value="red">Red</option><option value="blue">Blue</option><option value="green">Green</option></select><label for="labelStockColor">Label stock preview color</label><input id="labelStockColor" type="color" value="#ffffff">
+<div id="ribbonPrintOptions" hidden><small>Assign a ribbon color to each layer. Preview all colors together, then print one color at a time. Manually rewind and align the same labels before changing ribbons. Colors on screen are approximations; the printer still receives black artwork for the selected ribbon.</small><label for="ribbonPreview">Preview</label><select id="ribbonPreview"><option value="all">All colors (combined)</option><option value="black">Black only</option><option value="white">White only</option><option value="gold">Gold only</option><option value="red">Red only</option><option value="blue">Blue only</option><option value="green">Green only</option></select><label for="ribbonPrint">Ribbon installed / print color</label><select id="ribbonPrint"><option value="black">Black</option><option value="white">White</option><option value="gold">Gold</option><option value="red">Red</option><option value="blue">Blue</option><option value="green">Green</option></select>
 <div id="ribbonAssignments" aria-live="polite"></div>
 <details class="advanced"><summary>Ribbon alignment offsets</summary>
 <label for="ribbonCalibrationColor">Ribbon color</label><select id="ribbonCalibrationColor"></select>
@@ -182,6 +182,16 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <button id="zoomFit" type="button" class="secondary" disabled aria-label="Fit label to preview">Fit</button>
 <label class="preview-toggle"><input id="largePreview" type="checkbox" style="width:auto"> Large preview</label><label class="preview-toggle"><input id="showRulers" type="checkbox" checked style="width:auto"> Rulers (mm)</label><button id="drawSnapBox" type="button" class="secondary" aria-pressed="false" hidden>Draw snap box</button>
 <button id="clearSnapBox" type="button" class="secondary" hidden>Clear snap box</button>
+</div><div class="stock-preview-controls" role="group" aria-label="Label stock preview">
+<label class="preview-toggle"><input id="labelStockEnabled" type="checkbox" checked style="width:auto"> Label stock preview</label>
+<select id="labelStockPreset" aria-label="Label stock preset">
+<optgroup label="Basic"><option value="auto">Auto / default</option><option value="white">White</option><option value="clear">Clear</option><option value="matte-black">Matte Black</option><option value="gloss-black">Gloss Black</option></optgroup>
+<optgroup label="Metallic and special finishes"><option value="silver">Silver</option><option value="matte-silver">Matte Silver</option><option value="brushed-silver">Brushed Silver</option><option value="hologram">Laser Silver / Hologram</option><option value="diamond-laser">Diamond Laser</option><option value="heart-laser">Heart Laser</option><option value="gold">Gold</option><option value="glitter-gold">Transparent Glitter Gold</option><option value="pearl-pink">Gradient Pearl Pink</option></optgroup>
+<optgroup label="Colored stock"><option value="purple">Purple (Flex / Vial)</option><option value="kraft">Kraft</option><option value="yellow">Yellow</option></optgroup>
+<optgroup label="Custom"><option value="custom">Custom solid color</option><option value="gradient">Custom gradient</option></optgroup>
+</select>
+<div id="stockSolidControls" hidden><label for="labelStockColor">Color</label><input id="labelStockColor" type="color" value="#ffffff"></div>
+<div id="stockGradientControls" hidden><label for="stockGradientStart">Start</label><input id="stockGradientStart" type="color" value="#f3c6dd"><label for="stockGradientEnd">End</label><input id="stockGradientEnd" type="color" value="#a3c8ec"><label for="stockGradientDirection">Direction</label><select id="stockGradientDirection"><option value="diagonal">Diagonal</option><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></div>
 </div><div class="preview"><canvas id="canvas" width="567" height="354"></canvas></div></div><section id="layerEditor" aria-labelledby="layerEditorTitle" hidden><h3 id="layerEditorTitle" tabindex="-1">Layers</h3><div class="layer-toolbar"><input id="layerSearch" type="search" aria-label="Search layers" placeholder="Search layers…"><button id="shortcutHelp" type="button" class="secondary">Shortcuts</button></div><p class="hint" id="layersEmpty">Add a layer with the Custom Label tools.</p><p class="hint" id="groupMembershipHelp">Check the boxes beside layers, then open the group’s ⋯ Actions menu to add or remove them. <strong id="groupCheckedCount">0 layers checked</strong></p><p id="groupMembershipStatus" class="hint" role="status" hidden></p><div id="layers"></div><div class="tools"><button id="clearLayerChecks" type="button" class="secondary">Clear selection</button><details class="advanced" id="alignmentTools"><summary>Align / distribute checked layers</summary><small>Check two or more objects, or Ctrl-click them in the preview. Groups move as a unit.</small><div class="tools"><button type="button" data-align="left">Left</button><button type="button" data-align="centerX">Horizontal center</button><button type="button" data-align="right">Right</button><button type="button" data-align="top">Top</button><button type="button" data-align="centerY">Vertical center</button><button type="button" data-align="bottom">Bottom</button><button type="button" data-align="spaceX">Space horizontally</button><button type="button" data-align="spaceY">Space vertically</button></div></details></div><div class="tools"><button id="groupLayers" type="button" class="secondary">Group checked layers</button><button id="ungroupLayers" type="button" class="secondary">Ungroup selected</button></div>
 <div id="props" style="display:none"><button id="favoriteFont" type="button" class="secondary">★ Favorite selected font</button><label for="layerName">Layer name</label><input id="layerName" type="text" maxlength="60" placeholder="Optional name"><label>Selected content / QR value</label><textarea id="proptext"></textarea><div class="grid"><div><label>Font size (pt)</label><input id="psize" type="number" min="4" max="100"></div><div><label>Font</label><select id="pfont"><optgroup id="favoriteFonts" label="Favorites"></optgroup><option>Arial</option><option>Georgia</option><option>Courier New</option><option>Verdana</option><option>Tahoma</option><option>Trebuchet MS</option><option>Times New Roman</option><option>Impact</option><option>Arial Black</option><option>Palatino Linotype</option><option>Lucida Console</option><option>Comic Sans MS</option><option>Segoe UI</option><option>Calibri</option><option>Cambria</option><option>Consolas</option><option>Franklin Gothic Medium</option><option>Garamond</option><optgroup label="Spray Paint &amp; Graffiti"><option>Sedgwick Ave Display</option><option>Sedgwick Ave</option><option>New Rocker</option><option>Nosifer</option><option>Trade Winds</option><option>Fredericka the Great</option><option>Rubik Spray Paint</option><option>Rubik Wet Paint</option><option>Rubik Dirt</option></optgroup><optgroup label="Marker &amp; Handwriting"><option>Permanent Marker</option><option>Rock Salt</option><option>Caveat</option><option>Kalam</option><option>Shadows Into Light</option><option>Bangers</option></optgroup><optgroup label="Bold &amp; Display"><option>Anton</option><option>Bebas Neue</option><option>Oswald</option><option>Roboto</option><option>Roboto Condensed</option><option>Montserrat</option><option>Poppins</option><option>Archivo Black</option><option>Black Ops One</option><option>Orbitron</option><option>Russo One</option><option>Righteous</option><option>Alfa Slab One</option><option>Abril Fatface</option></optgroup><optgroup label="Script &amp; Decorative"><option>Playfair Display</option><option>Lobster</option><option>Pacifico</option><option>Dancing Script</option><option>Great Vibes</option><option>Cinzel</option><option>Special Elite</option><option>Space Mono</option><option>Press Start 2P</option></optgroup></select></div><div id="textAlignmentControl" hidden><label for="palign">Text alignment</label><select id="palign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option><option value="justify">Justify</option></select></div></div><label><input id="pbold" type="checkbox" style="width:auto"> Bold</label><div id="textWrapControl" hidden><label><input id="pwrap" type="checkbox" checked style="width:auto"> Wrap text</label></div><div id="colorcontrols"><div id="layerRibbonControl" hidden><label for="pribbon">Ribbon / layer color</label><select id="pribbon"><option value="black">Black</option><option value="white">White</option><option value="gold">Gold</option><option value="red">Red</option><option value="blue">Blue</option><option value="green">Green</option></select><small>This is the ribbon pass for the selected element. All colors remain visible in the combined preview.</small></div><label>Object color</label><select id="pcolor"><option value="black">Black</option><option value="white">White</option></select><label>Shape fill</label><select id="pfill"><option value="none">Outline only</option><option value="black">Solid black</option><option value="white">Solid white</option></select><label><input id="pimageWhite" type="checkbox" style="width:auto"> Use light pixels as printable ink (white artwork on transparent PNG)</label><label for="pstroke">Shape / line outline style</label><select id="pstroke"><option value="solid">Solid</option><option value="dotted">Dotted</option><option value="short">Short dash</option><option value="dash">Dash</option><option value="long">Long dash</option></select><label for="pstrokeWidth">Outline thickness (mm)</label><input id="pstrokeWidth" type="number" min="0.1" max="10" step="any" placeholder="Auto"><label><input id="pcutout" type="checkbox" style="width:auto"> Cutout (show label stock)</label><label><input id="pinvert" type="checkbox" style="width:auto"> Invert black / white</label><small>White text has a transparent background. Place a dark shape behind it for visible printing.</small></div><details class="layer-advanced"><summary>Advanced positioning and size</summary><div class="grid"><div><label>X (%)</label><input id="px" type="number" step=".5"></div><div><label>Y (%)</label><input id="py" type="number" step=".5"></div><div><label>Width (%)</label><input id="pw" type="number" min="1" step=".5"></div><div><label>Height (%)</label><input id="ph" type="number" min="0.1" step=".1"></div><div><label>Layer rotation (degrees)</label><input id="protate" type="number" step="1" value="0"></div><div><label for="pradius">Corner rounding (%)</label><input id="pradius" type="number" min="0" max="50" step="0.5" value="0"></div></div><label><input id="aspectlock" type="checkbox" checked style="width:auto"> Keep aspect ratio when resizing (all items)</label><button id="resetSelectedSize" type="button" class="secondary">Reset selected item size &amp; aspect ratio</button><label><input id="psnap" type="checkbox" style="width:auto"> Snap to another layer</label><label><input id="snapCenterX" type="checkbox" checked style="width:auto"> Snap to label horizontal center</label><label><input id="snapCenterY" type="checkbox" checked style="width:auto"> Snap to label vertical center</label><div class="tools"><button id="fitSelectedContent" type="button" class="secondary">Auto-fit selection to text/image</button><button id="centerItemX" type="button" class="secondary">Center horizontally</button><button id="centerItemY" type="button" class="secondary">Center vertically</button><button id="centerItemBoth" type="button" class="secondary">Center both</button></div><label>Align with layer</label><select id="snaptarget"><option value="all">Nearest layer (automatic)</option><option value="manual">Manual snap box</option></select><small>Drag near the selected target’s center to snap horizontally, vertically, or both. Layer snapping takes priority over label-center snapping on each aligned axis.</small></details><button id="duplicate" class="secondary">Duplicate</button><button id="delete" class="secondary">Delete</button></div>
 <small>Preview scales to the M2-H’s 300 dpi printhead, capped at 567 pixels wide. Verify label size and test with one copy first.</small></section></section></main><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script><script src="https://cdn.jsdelivr.net/gh/iscarelli/niimbot-web-bluetooth@main/src/niimbot.js"></script><script src="https://unpkg.com/@mmote/niimbluelib@0.47.1/dist/umd/niimbluelib.min.js"></script><script>
@@ -438,7 +448,7 @@ function updatePrintReviews(){
  $('quickPrintReview').textContent=printReviewText(Number($('quickCopies').value));
 }
 function readCopies(value){const n=Number(value);if(!Number.isInteger(n)||n<1||n>100)throw Error('Copies must be a whole number between 1 and 100.');return n;}
-$('print').onclick=async()=>{try{if(studio.items.length&&new Set(studio.items.map(ribbonFor)).size>1)throw Error('This is a multi-ribbon design. Use Print selected ribbon color to avoid mixing passes.');engine();printerReady();let size=dims();render();Niimbot.WRITE_MODE=$('mode').value==='auto'?null:$('mode').value;status(`Preparing ${readCopies($('copies').value)} copies…`);await printWithSafety(c.toDataURL('image/png'),{model,size,copies:readCopies($('copies').value),density:Number($('density').value),onProgress:status});status('Print job confirmed by printer.');}catch(e){status('Print error: '+e.message+' Check the paper before retrying; a partial label may have printed.')}};
+$('print').onclick=async()=>{try{if(studio.items.length&&new Set(studio.items.map(ribbonFor)).size>1)throw Error('This is a multi-ribbon design. Use Print selected ribbon color to avoid mixing passes.');engine();printerReady();let size=dims();render();Niimbot.WRITE_MODE=$('mode').value==='auto'?null:$('mode').value;status(`Preparing ${readCopies($('copies').value)} copies…`);await printWithSafety(cleanPrintSource(),{model,size,copies:readCopies($('copies').value),density:Number($('density').value),onProgress:status});status('Print job confirmed by printer.');}catch(e){status('Print error: '+e.message+' Check the paper before retrying; a partial label may have printed.')}};
 function customPrintSource(mono,color){
  if(!mono&&hasImportedRibbonComposition())return importedRibbonPrintSource(color);
  const previousMono=monoPrintMode,previousPass=ribbonRenderPass;
@@ -552,7 +562,7 @@ function drawImportedRibbonArtwork(canvas,pass=null,previewFilter='all'){
  if(canvas.width!==size.w_px)canvas.width=size.w_px;
  if(canvas.height!==size.h_px)canvas.height=size.h_px;
  const g=canvas.getContext('2d'),fit=$('fit').value;
- g.fillStyle=pass?'#fff':ribbonPreviewPaper((previewFilter==='all'||previewFilter==='white')&&importedRibbonAvailable('white')?'#e5e5e5':'#fff');
+ g.fillStyle=pass?'#fff':ribbonPreviewPaper((previewFilter==='all'||previewFilter==='white')&&importedRibbonAvailable('white')?'#e5e5e5':'#fff',g);
  g.fillRect(0,0,canvas.width,canvas.height);
  for(const color of Object.keys(ribbonColors)){
   if(pass?pass!==color:previewFilter!=='all'&&previewFilter!==color)continue;
@@ -584,7 +594,7 @@ $('finishedPrint').onclick=async event=>{
   const size=dims();let data;
   if(ribbon){
    data=importedRibbonPrintSource(color);
-  }else{render();data=c.toDataURL('image/png');}
+  }else{data=cleanPrintSource();}
   finishedPrinting=true;button.disabled=true;testButton.disabled=true;$('importPrintMode').disabled=true;
   Niimbot.WRITE_MODE=$('mode').value==='auto'?null:$('mode').value;
   info.textContent='Sending '+copies+' copies…';
@@ -595,7 +605,7 @@ $('finishedPrint').onclick=async event=>{
  finally{finishedPrinting=false;syncImportRibbonChoices();testButton.disabled=false;$('importPrintMode').disabled=false;}
 };
 $('importTestPrint').onclick=$('finishedPrint').onclick;
-$('download').onclick=()=>{render();let a=document.createElement('a');a.href=c.toDataURL('image/png');const name=askExportName('niimbot-m2-label','png');if(!name)return;a.download=name;a.click()};$('upload').onchange=e=>{let f=e.target.files[0];if(!f){logo=null;render();return}let u=URL.createObjectURL(f),im=new Image();im.onload=()=>{logo=im;URL.revokeObjectURL(u);render()};im.src=u};async function decodeImportedArtwork(file){
+$('download').onclick=()=>{let a=document.createElement('a');a.href=cleanPrintSource();const name=askExportName('niimbot-m2-label','png');if(!name)return;a.download=name;a.click()};$('upload').onchange=e=>{let f=e.target.files[0];if(!f){logo=null;render();return}let u=URL.createObjectURL(f),im=new Image();im.onload=()=>{logo=im;URL.revokeObjectURL(u);render()};im.src=u};async function decodeImportedArtwork(file){
  if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf'))return createImageBitmap(file);
  if(!window.pdfjsLib)throw Error('PDF renderer unavailable. Check internet connection or export PNG from Canva.');
  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
@@ -1062,10 +1072,88 @@ function renderRibbonAssignments(){
 }
 document.addEventListener('niimbot-ribbon-pass-complete',event=>{completedRibbonColors.add(event.detail.color);renderRibbonAssignments();});
 $('wizardReset').addEventListener('click',()=>{completedRibbonColors.clear();renderRibbonAssignments();});
-$('labelStockColor').addEventListener('input',()=>render());
-function ribbonPreviewPaper(fallback){
- const color=$('labelStockColor').value;
- return color!=='#ffffff'?color:fallback;
+const stockFinishes={
+ 'white':['#ffffff'],'clear':['#f4f4f4'],'matte-black':['#222222'],'gloss-black':['#050505','#1e1e1e','#434343','#151515','#050505'],
+ 'silver':['#a3a8af','#eef0f4','#b9bec5','#f7f8fa','#a5aab2'],'matte-silver':['#c8ccd1'],'brushed-silver':['#afb4bb','#e2e5e9','#b3b9c0'],
+ 'hologram':['#cef5f5','#e4d5fa','#ffecb7','#a7e4db','#c6c0f4','#f6d5ec','#e8eff8'],
+ 'diamond-laser':['#d4edf0','#eee5f7','#c6e2ff','#f3e7bd','#d5f4e7'],
+ 'heart-laser':['#e3ebf8','#f2c3eb','#f5e5bf','#d5c9f4','#bfe8f0'],
+ 'gold':['#b18a3e','#f7df88','#d9b651','#fff1b7','#b9913c'],
+ 'glitter-gold':['#f4e8c4','#f9f1dc','#ebd39b'],'pearl-pink':['#f9ebf6','#f5b9d5','#fce1e7','#e1d3f4'],
+ 'purple':['#b58ad7'],'kraft':['#c1a17a'],'yellow':['#ffdb45']
+};
+let stockPreviewSuppressed=false;
+let stockTextureCache=null;
+function stockSelection(){
+ return !stockPreviewSuppressed&&$('labelStockEnabled').checked?$('labelStockPreset').value:'auto';
+}
+function stockGradient(g,colors,direction='diagonal'){
+ if(colors.length===1)return colors[0];
+ const w=g.canvas.width,h=g.canvas.height;
+ const gradient=g.createLinearGradient(0,0,direction==='vertical'?0:w,direction==='horizontal'?0:h);
+ colors.forEach((color,i)=>gradient.addColorStop(i/(colors.length-1),color));
+ return gradient;
+}
+function texturedStock(g,preset){
+ const w=g.canvas.width,h=g.canvas.height,key=preset+':'+w+':'+h;
+ if(stockTextureCache?.key!==key){
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const paint=canvas.getContext('2d');
+  paint.fillStyle=stockGradient(paint,stockFinishes[preset],preset==='brushed-silver'?'vertical':'diagonal');paint.fillRect(0,0,w,h);
+  if(preset==='clear'){
+   const step=Math.max(4,Math.round(Math.min(w,h)/24));
+   paint.fillStyle='#d1d5db';
+   for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step)if((Math.floor(x/step)+Math.floor(y/step))%2===0)paint.fillRect(x,y,step,step);
+  }else if(preset==='brushed-silver'){
+   for(let y=0;y<h;y+=2){paint.fillStyle=y%6===0?'#ffffff50':'#737b8520';paint.fillRect(0,y,w,1);}
+  }else if(preset==='glitter-gold'){
+   let seed=17;
+   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+   for(let j=0;j<Math.min(2500,Math.ceil(w*h/170));j++){
+    paint.fillStyle=j%3===0?'#b58c39aa':j%3===1?'#ffffffc0':'#d9b25290';
+    const radius=.45+random()*1.2;paint.beginPath();paint.arc(random()*w,random()*h,radius,0,2*Math.PI);paint.fill();
+   }
+  }else{
+   const step=Math.max(12,Math.round(Math.min(w,h)/9));
+   paint.lineWidth=.7;paint.strokeStyle='#ffffff65';
+   for(let y=-step;y<h+step;y+=step)for(let x=-step;x<w+step;x+=step){
+    paint.save();paint.translate(x,y);paint.beginPath();
+    if(preset==='diamond-laser'){paint.moveTo(0,-step/2);paint.lineTo(step/2,0);paint.lineTo(0,step/2);paint.lineTo(-step/2,0);paint.closePath();}
+    else {paint.moveTo(0,-step*.1);paint.bezierCurveTo(-step*.42,-step*.55,-step*.55,0,0,step*.3);paint.bezierCurveTo(step*.55,0,step*.42,-step*.55,0,-step*.1);}
+    paint.stroke();paint.restore();
+   }
+  }
+  stockTextureCache={key,canvas};
+ }
+ return g.createPattern(stockTextureCache.canvas,'no-repeat');
+}
+function ribbonPreviewPaper(fallback,g=ctx){
+ const selected=stockSelection();
+ if(selected==='auto')return fallback;
+ if(selected==='custom')return $('labelStockColor').value;
+ if(selected==='gradient')return stockGradient(g,[$('stockGradientStart').value,$('stockGradientEnd').value],$('stockGradientDirection').value);
+ if(['clear','brushed-silver','glitter-gold','diamond-laser','heart-laser'].includes(selected))return texturedStock(g,selected);
+ return stockGradient(g,stockFinishes[selected]||['#ffffff']);
+}
+function syncStockControls(){
+ const enabled=$('labelStockEnabled').checked,preset=$('labelStockPreset').value;
+ $('labelStockPreset').disabled=!enabled;
+ $('stockSolidControls').hidden=!enabled||preset!=='custom';
+ $('stockGradientControls').hidden=!enabled||preset!=='gradient';
+}
+for(const id of ['labelStockEnabled','labelStockPreset','labelStockColor','stockGradientStart','stockGradientEnd','stockGradientDirection']){
+ $(id).addEventListener('input',()=>{syncStockControls();render();});
+}
+syncStockControls();
+function previewStockUnderMonoInk(){
+ if(stockSelection()==='auto')return;
+ ctx.save();ctx.globalCompositeOperation='multiply';
+ ctx.fillStyle=ribbonPreviewPaper('#fff');ctx.fillRect(0,0,c.width,c.height);ctx.restore();
+}
+function cleanPrintSource(){
+ const previous=stockPreviewSuppressed;
+ try{stockPreviewSuppressed=true;render();return c.toDataURL('image/png');}
+ finally{stockPreviewSuppressed=previous;render();}
 }
 let ribbonRenderPass=null;
 let monoPrintMode=false;
@@ -1236,10 +1324,13 @@ render=function(){
   const showWhite=!monoPrintMode&&!ribbonRenderPass&&studio.items.some(el=>layerVisible(el)&&
    (monoPreview?(el.color==='white'||el.invert||(outlinedShapes.includes(el.type)&&el.fill==='white')):
     ribbonFor(el)==='white'&&(filter==='all'||filter==='white')));
-  const paper=monoPrintMode||ribbonRenderPass?'#fff':monoPreview?(showWhite?'#e5e5e5':'#fff'):ribbonPreviewPaper(showWhite?'#e5e5e5':'#fff');
+  const explicitStock=stockSelection()!=='auto';
+  const paper=monoPrintMode||ribbonRenderPass?'#fff':monoPreview?(explicitStock?'#fff':showWhite?'#e5e5e5':'#fff'):ribbonPreviewPaper(showWhite?'#e5e5e5':'#fff');
   if(!finished){ctx.fillStyle=paper;ctx.fillRect(0,0,c.width,c.height);}
+  else if(explicitStock&&!mono&&!monoPrintMode&&!ribbonRenderPass)previewStockUnderMonoInk();
   drawStudioLayers(mono,ribbonRenderPass,filter,paper);
- }
+  if(monoPreview&&!monoPrintMode)previewStockUnderMonoInk();
+ }else if(!monoPrintMode&&!ribbonRenderPass)previewStockUnderMonoInk();
  finishLabelPreview();
 };
 function selection(){preserveLayerDimensions();syncQrDimensions();const el=studio.items.find(e=>e.id===studio.selected);$('props').style.display=el?'block':'none';if(el){
@@ -2256,7 +2347,7 @@ function serializeProjectImage(image){
  const data=canvas.toDataURL('image/png');serializedImageCache.set(image,data);return data;
 }
 function editableProject(){
- const project={version:1,orientation:$('labelOrientation').value,labelPreset:$('labelSizePreset').value,width:$('width').value,height:$('height').value,customFonts:Object.fromEntries(customFonts),vialCalc:vialInputs(),items:studio.items.map(({img,qrimg,...rest})=>rest),rotation:$('rotation').value,fit:$('fit').value,customPrintMode:$('customPrintMode').value,importPrintMode:$('importPrintMode').value,labelStockColor:$('labelStockColor').value,backgroundBounds:backgroundBounds?{...backgroundBounds}:null};
+ const project={version:1,orientation:$('labelOrientation').value,labelPreset:$('labelSizePreset').value,width:$('width').value,height:$('height').value,customFonts:Object.fromEntries(customFonts),vialCalc:vialInputs(),items:studio.items.map(({img,qrimg,...rest})=>rest),rotation:$('rotation').value,fit:$('fit').value,customPrintMode:$('customPrintMode').value,importPrintMode:$('importPrintMode').value,labelStockColor:$('labelStockColor').value,labelStockEnabled:$('labelStockEnabled').checked,labelStockPreset:$('labelStockPreset').value,stockGradientStart:$('stockGradientStart').value,stockGradientEnd:$('stockGradientEnd').value,stockGradientDirection:$('stockGradientDirection').value,backgroundBounds:backgroundBounds?{...backgroundBounds}:null};
  if(finished)project.backgroundImage=serializeProjectImage(finished);
  if(importRibbonLayers.size)project.importRibbons=Object.fromEntries([...importRibbonLayers].map(([color,{image,name}])=>[color,{name,src:serializeProjectImage(image)}]));
  return project;
@@ -2453,7 +2544,14 @@ async function importEditableProject(file,remember=true){
   backgroundSelected=false;backgroundBounds=null;
   if(data.backgroundBounds&&['x','y','w','h'].every(key=>Number.isFinite(data.backgroundBounds[key])))backgroundBounds={...data.backgroundBounds};
   for(const id of ['rotation','fit','customPrintMode','importPrintMode'])if(data[id]&&[...$(id).options].some(option=>option.value===data[id]))$(id).value=data[id];
-  if(/^#[0-9a-f]{6}$/i.test(data.labelStockColor||''))$('labelStockColor').value=data.labelStockColor;
+  $('labelStockColor').value=/^#[0-9a-f]{6}$/i.test(data.labelStockColor||'')?data.labelStockColor:'#ffffff';
+  $('labelStockEnabled').checked=data.labelStockEnabled!==false;
+  const savedStock=data.labelStockPreset||($('labelStockColor').value!=='#ffffff'?'custom':'auto');
+  $('labelStockPreset').value=[...$('labelStockPreset').options].some(option=>option.value===savedStock)?savedStock:'auto';
+  $('stockGradientStart').value=/^#[0-9a-f]{6}$/i.test(data.stockGradientStart||'')?data.stockGradientStart:'#f3c6dd';
+  $('stockGradientEnd').value=/^#[0-9a-f]{6}$/i.test(data.stockGradientEnd||'')?data.stockGradientEnd:'#a3c8ec';
+  $('stockGradientDirection').value=['diagonal','horizontal','vertical'].includes(data.stockGradientDirection)?data.stockGradientDirection:'diagonal';
+  syncStockControls();
   for(const {image} of importRibbonLayers.values())image.close?.();importRibbonLayers.clear();
   if(data.importRibbons)for(const [color,item] of Object.entries(data.importRibbons))if(Object.hasOwn(ribbonColors,color)&&item.src?.startsWith('data:image/')){const image=new Image();image.src=item.src;await image.decode();importRibbonLayers.set(color,{image,name:item.name||'Saved artwork'});}
   for(const color of Object.keys(ribbonColors)){const row=$('importRibbon-'+color).parentElement;row.querySelector('small').textContent=importRibbonLayers.get(color)?.name||'No artwork loaded.';row.querySelector('button').disabled=!importRibbonLayers.has(color);}
@@ -2549,7 +2647,7 @@ $('batchTestPrint').onclick=async()=>{
   batch.running=true;button.disabled=true;$('batchprint').disabled=true;
   const qrs=prepareBatch(row);await readyQR(qrs);
   Niimbot.WRITE_MODE=$('mode').value==='auto'?null:$('mode').value;
-  const result=await printWithSafety(c.toDataURL('image/png'),{model,size:dims(),copies:1,density:Number($('density').value),onProgress:message=>info.textContent=message});if(result===false){info.textContent='Print canceled.';return;}
+  const result=await printWithSafety(cleanPrintSource(),{model,size:dims(),copies:1,density:Number($('density').value),onProgress:message=>info.textContent=message});if(result===false){info.textContent='Print canceled.';return;}
   info.textContent='Test row sent. Inspect the physical label before starting the batch.';
  }catch(error){info.textContent='Test print interrupted: '+error.message;}
  finally{batch.running=false;button.disabled=false;$('batchprint').disabled=false;restoreBatch();}
@@ -2579,7 +2677,7 @@ $('batchprint').onclick=async()=>{
    const copies=rowCopies[i];
    const qrs=prepareBatch(i);await readyQR(qrs);
    $('batchprogress').textContent=`Printing row ${i+1}/${count} (${copies} copies)…`;
-   await printWithSafety(c.toDataURL('image/png'),{model,size:dims(),copies,density:Number($('density').value),onProgress:message=>{status(`Batch row ${i+1}/${count}: ${message}`)}});
+   await printWithSafety(cleanPrintSource(),{model,size:dims(),copies,density:Number($('density').value),onProgress:message=>{status(`Batch row ${i+1}/${count}: ${message}`)}});
    completed++;printedCopies+=copies;
   }
   $('batchprogress').textContent=`${batch.stop?'Stopped':'Completed'}: ${completed}/${count} rows sent (${printedCopies} labels requested).`;
@@ -2679,7 +2777,7 @@ $('batchprint').onclick=async()=>{
    if(typeof Niimbot==='undefined'||!Niimbot.isSupported())throw Error('Web Bluetooth printing is unavailable.');
    printerReady();
    const old=$('quicktemplate').checked;$('quicktemplate').checked=true;
-   let data;try{render();data=$('canvas').toDataURL('image/png');}finally{$('quicktemplate').checked=old;render();}
+   let data;try{data=cleanPrintSource();}finally{$('quicktemplate').checked=old;render();}
    if(!confirm((test?'Print one test label.\n':'')+printReviewText(copies)+'\n\nPrint '+copies+' copies of the quick label template?'))return;
    printing=true;button.disabled=true;$('quickTestPrint').disabled=true;info.textContent='Sending '+copies+' quick labels…';
    Niimbot.WRITE_MODE=$('mode').value==='auto'?null:$('mode').value;
