@@ -1463,7 +1463,7 @@ render=function(){
   const monoPreview=customTabActive&&!ribbonRenderPass&&$('customPrintMode').value==='mono';
   const mono=monoPrintMode||monoPreview;
   const filter=$('ribbonPreview').value;
-  const showWhite=!monoPrintMode&&!ribbonRenderPass&&studio.items.some(el=>layerVisible(el)&&
+  const showWhite=!monoPrintMode&&!ribbonRenderPass&&studio.items.some(el=>layerVisible(el)&&!el.cutout&&
    (monoPreview?(el.color==='white'||el.invert||(outlinedShapes.includes(el.type)&&el.fill==='white')):
     ribbonFor(el)==='white'&&(filter==='all'||filter==='white')));
   const explicitStock=stockSelection()!=='auto';
@@ -2792,6 +2792,10 @@ async function importEditableProject(file,remember=true){
   syncImportMode();syncCustomPrintMode();
   if(!savedOrientation){
    legacyImportBounds={orientation:orientation.value,layers:new Map(validItems.map(({id,x,y,w,h})=>[id,{x,y,w,h}]))};
+  }
+  // Older built-in template files used white ribbon text for lettering over black ink.
+  if(builtInCompoundTemplateNames.has(String(file.name||'').toLowerCase())){
+   for(const layer of studio.items)if(layer.type==='text'&&(layer.ribbon==='white'||layer.color==='white')&&layer.cutout===undefined)layer.cutout=true;
   }
   restoreVialInputs(restoreCompoundLink(studio.items,data.vialCalc,file.name));
   $('vialCalc').open=$('vialProtocolEnabled').checked||studio.items.some(isVialLayer);
