@@ -48,7 +48,8 @@
     "penBreakdown": false,
     "clickScaleConfirmed": true,
     "protocolDuration": true,
-    "protocolEnabled": true
+    "protocolEnabled": true,
+    "vialCompoundName": "Compound"
   },
   "items": [
     {
@@ -390,7 +391,9 @@
       "locked": true,
       "groupName": "Compound",
       "groupColor": "#65c7ff",
-      "groupCollapsed": false
+      "groupCollapsed": false,
+      "vialField": "compoundName",
+      "vialStyle": "compound-uppercase"
     },
     {
       "id": 1797627491066.2378,

@@ -405,7 +405,9 @@
       "align": "center",
       "bold": true,
       "wrap": false,
-      "textScaleX": 0.52
+      "textScaleX": 0.52,
+      "vialField": "compoundName",
+      "vialStyle": "compound-uppercase"
     },
     {
       "id": 18,
@@ -875,6 +877,7 @@
     "vialVolume": "3",
     "vialTarget": "2",
     "vialTargetUnit": "mg",
-    "vialShowConversion": true
+    "vialShowConversion": true,
+    "vialCompoundName": "Compound"
   }
 }

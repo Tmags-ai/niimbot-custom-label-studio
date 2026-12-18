@@ -89,6 +89,8 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <div class="tools"><button id="addtext">+ Text</button><button id="addline">+ Line</button><button id="addrect">+ Rectangle</button><button id="addsquare">+ Square</button><button id="addcircle">+ Circle</button><button id="addellipse">+ Ellipse</button><button id="addtriangle">+ Triangle</button><button id="addhexagon">+ Hexagon</button><button id="addqr">+ QR</button><button id="addimage">+ Image</button></div>
 <details id="vialCalc" style="margin:12px 0;padding:12px;border:1px solid #5b7595;border-radius:10px">
 <summary style="cursor:pointer;font-weight:700">Vial Calc</summary>
+<label for="vialCompoundName">Compound Name</label><input id="vialCompoundName" type="text" placeholder="Compound" value="Compound" autocomplete="off"><small>Updates linked compound titles as you type.</small>
+<button id="vialCompoundLayer" type="button" class="secondary">Add compound name layer</button>
 <small>Enter the final solution volume in the vial. The U-100 scale uses 100 units per mL.</small>
 <details open class="advanced"><summary>Concentration</summary>
 <div class="grid">
@@ -2098,11 +2100,11 @@ const vialWeekdays=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const vialProtocolDayIds=vialProtocolRows.map((_,i)=>vialWeekdays.map(day=>'vialProtocolDay'+(i+1)+day));
 const vialExtraTargets=[[2,'Second'],[3,'Third'],[4,'Fourth']];
 
-const vialInputIds=['vialReconstitutedAt','vialExpiryDate','vialMass','vialVolume','vialTarget',...vialExtraTargets.map(([i])=>'vialTarget'+i),...vialProtocolRows.flat()];
+const vialInputIds=['vialCompoundName','vialReconstitutedAt','vialExpiryDate','vialMass','vialVolume','vialTarget',...vialExtraTargets.map(([i])=>'vialTarget'+i),...vialProtocolRows.flat()];
 const vialVisibilityIds=['vialShowConcentration','vialShowConversion','vialShowProtocol','vialShowReconstituted','vialShowReconstitutedTime','vialShowExpiry'];
 const vialAmountUnitIds=['vialTargetUnit',...vialExtraTargets.map(([i])=>'vialTarget'+i+'Unit'),...vialProtocolRows.map((_,i)=>'vialProtocolUnit'+(i+1))];
 const vialControls=[...vialInputIds,...vialAmountUnitIds,...vialVisibilityIds,...vialProtocolDayIds.flat(),'floorClicks','penBreakdown','clickScaleConfirmed','protocolLayout','protocolMeasure','protocolDuration','vialProtocolEnabled'];
-const vialLayerTypes=[['expiryDate','Expiry date'],['concentration','Concentration'],['sample','U-100 conversion'],...vialExtraTargets.map(([i,name])=>['sample'+i,name+' U-100 conversion']),['vialVolumeText','Vial volume'],['vialSummary','Vial amount and volume'],['vialAmount','Vial amount'],['vialConversionWithVolume','Conversion and vial volume'],['protocol','Protocol']];
+const vialLayerTypes=[['compoundName','Compound name'],['expiryDate','Expiry date'],['concentration','Concentration'],['sample','U-100 conversion'],...vialExtraTargets.map(([i,name])=>['sample'+i,name+' U-100 conversion']),['vialVolumeText','Vial volume'],['vialSummary','Vial amount and volume'],['vialAmount','Vial amount'],['vialConversionWithVolume','Conversion and vial volume'],['protocol','Protocol']];
 function isVialLayer(layer){
  return layer.type==='text'&&vialLayerTypes.some(([field])=>field===layer.vialField);
 }
@@ -2136,7 +2138,7 @@ function vialInputs(){
 }
 let lastVialInputs=vialInputs();
 function restoreVialInputs(values){
- for(const id of vialInputIds)$(id).value=values?.[id]??'';
+ for(const id of vialInputIds)$(id).value=values?.[id]??(id==='vialCompoundName'?'Compound':'');
  for(const id of vialAmountUnitIds)$(id).value=values?.[id]==='mcg'?'mcg':'mg';
  $('protocolLayout').value=values?.protocolLayout==='grid'?'grid':'schedule';
  const legacyGrid=values?.protocolLayout==='grid'&&!values.protocolMeasure;
@@ -2304,10 +2306,12 @@ function vialLayerValues(inputs){
  const mass=Number(inputs.vialMass);
  const vialAmount=Number.isFinite(mass)&&mass>0?mass+' MG':'';
  const vialConversionWithVolume=vial.sample?vial.sample.replace(/^(.*) (mg|mcg) = (.*) units$/,'$3 Units = $1$2')+' - '+Number(inputs.vialVolume)+'ml bac':'';
- return {...vial,expiryDate,vialAmount,vialConversionWithVolume,...extra,vialVolumeText,vialSummary,protocol:protocol.text,protocolMessage:protocol.message};
+ return {...vial,compoundName:String(inputs.vialCompoundName??'').trim()||'Compound',expiryDate,vialAmount,vialConversionWithVolume,...extra,vialVolumeText,vialSummary,protocol:protocol.text,protocolMessage:protocol.message};
 }
 function formatVialLayer(layer,text){
  if(!text)return '';
+ if(layer.vialStyle==='compound-uppercase')return text.toUpperCase();
+ if(layer.vialStyle==='compound-injection')return text+'\nInjection';
  if(layer.vialStyle==='compact-dash')return text.replace(/ (mg|mcg) = /,'$1 - ').replace(' units','u');
  if(layer.vialStyle==='compact-equals')return text.replace(/ (mg|mcg) = /,'$1 = ').replace(' units','units');
  if(layer.vialStyle==='concentration-colon')return text.replace('Concentration ','Concentration:  ').replace(' mg/mL','mg/mL');
@@ -2382,6 +2386,7 @@ function updateVialLayerLinks(){
  const links=$('vialLinkedLayers');links.replaceChildren();
  const values=vialLayerValues(vialInputs());
  const added=field=>studio.items.some(layer=>isVialLayer(layer)&&layer.vialField===field);
+ $('vialCompoundLayer').disabled=added('compoundName');
  $('vialExpiryLayer').disabled=!values.expiryDate||added('expiryDate');
  $('vialSummaryLayer').disabled=!values.vialSummary||added('vialSummary');
  $('vialSummaryPen').disabled=added('vialSummary');
@@ -2417,7 +2422,7 @@ function addVialLayers(fields,style={}){
  if(!additions.length)return;
  recordLayerEdit();
  for(const field of additions){
-  const bounds=field==='protocol'?{y:7,h:40}:{y:field==='vialSummary'?34:field==='concentration'?55:72,h:15};
+  const bounds=field==='compoundName'?{y:8,h:20}:field==='protocol'?{y:7,h:40}:{y:field==='vialSummary'?34:field==='concentration'?55:72,h:15};
   const layer={vialField:field,x:8,w:84,...bounds,align:'center',...style};
   if(field==='protocol'&&$('protocolLayout').value==='grid'){
    const d=dims();
@@ -2460,6 +2465,7 @@ $('resetVialCalc').onclick=()=>{
  if(batch.running||!confirm('Reset Vial Calc inputs and linked results?'))return;
  recordLayerEdit();restoreVialInputs({});selection();
 };
+$('vialCompoundLayer').onclick=()=>addVialLayers(['compoundName'],{name:'Compound name',size:16,bold:true,wrap:false});
 $('vialExpiryLayer').onclick=()=>addVialLayers(['expiryDate'],{name:'Expiry date',size:9,wrap:false});
 $('vialSummaryLayer').onclick=()=>addVialLayers(['vialSummary'],{
  font:'Impact',size:12,wrap:false,vialStyle:$('vialSummaryPen').checked?'pen-summary':undefined
@@ -2768,13 +2774,16 @@ function prepareBatch(rowIndex){
  batch.original=studio.items.map(el=>({id:el.id,text:el.text,qrimg:el.qrimg}));batch.original.headline=$('headline').value;batch.original.details=$('details').value;
  const data=Object.fromEntries(batch.headers.map((h,i)=>[h,row[i]??'']));
  const replace=t=>String(t??'').replace(/\{\{\s*([^{}]+?)\s*\}\}/g,(full,key)=>Object.hasOwn(data,key)?data[key]:full);
- for(const el of studio.items)if((el.type==='text'||el.type==='qr')&&!isVialLayer(el))el.text=replace(el.text);
+ for(const el of studio.items){
+  if(el.vialField==='compoundName')el.text=formatVialLayer(el,replace($('vialCompoundName').value.trim()||'Compound'));
+  else if((el.type==='text'||el.type==='qr')&&!isVialLayer(el))el.text=replace(el.text);
+ }
  $('headline').value=replace($('headline').value);$('details').value=replace($('details').value);
  render();return studio.items.filter(el=>el.type==='qr');
 }
 async function readyQR(qrs){for(const el of qrs){await makeQR(el);if(el.qrimg&&!el.qrimg.complete)await new Promise(resolve=>{el.qrimg.addEventListener('load',resolve,{once:true});el.qrimg.addEventListener('error',resolve,{once:true})});}render();}
 function autoBuildCsvLayers(){
- const source=[...studio.items.filter(el=>el.type==='text'||el.type==='qr').map(el=>el.text||''),$('headline').value,$('details').value].join(' ');
+ const source=[...studio.items.filter(el=>el.type==='text'||el.type==='qr').map(el=>el.vialField==='compoundName'?$('vialCompoundName').value:el.text||''),$('headline').value,$('details').value].join(' ');
  const existing=[...source.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)].map(m=>m[1]);
  if(existing.some(h=>batch.headers.includes(h)))return false;
  const headers=batch.headers.filter(h=>h.toLowerCase()!=='copies');
