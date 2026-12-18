@@ -9,8 +9,8 @@
   const dateLabel = value => new Intl.DateTimeFormat(undefined, {
     year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'
   }).format(new Date(value));
-  const releaseVersion = run => run.head_sha === baseline ? 'v1.0.0' :
-    'v' + run.updated_at.slice(0, 10).replaceAll('-', '.') + '.' + run.run_number;
+  // The deployment build number makes each version stable across refreshes and history limits.
+  const releaseVersion = run => 'v1.0.' + (run.run_number - baselineRun);
   const validRun = run => run.conclusion === 'success' &&
     run.path === 'dynamic/pages/pages-build-deployment' && run.head_branch === 'main' &&
     run.run_number >= baselineRun && /^[a-f0-9]{40}$/.test(run.head_sha) &&
@@ -94,19 +94,24 @@
   }
   async function init() {
     const badge = document.getElementById('appVersion');
+    const releaseDate = document.getElementById('appReleaseDate');
     const history = document.getElementById('releaseHistory');
     const status = document.getElementById('releaseStatus');
     try {
       const { runs, cached } = await releases();
       const current = runs[0];
-      if (badge) badge.textContent = 'Studio ' + releaseVersion(current) + ' · ' +
-        dateLabel(current.updated_at) + (cached ? ' (last checked)' : '');
+      if (badge) badge.textContent = 'Studio ' + releaseVersion(current);
+      if (releaseDate) {
+        releaseDate.dateTime = current.updated_at;
+        releaseDate.textContent = 'Released ' + dateLabel(current.updated_at) + (cached ? ' (last checked)' : '');
+      }
       if (status) status.textContent = cached ?
         'Showing the last verified release history. GitHub is temporarily unavailable.' :
         'Published updates, newest first. Dates use UTC.';
       if (history) await showHistory(history, runs);
     } catch {
       if (badge) badge.textContent = 'Studio version temporarily unavailable';
+      if (releaseDate) releaseDate.textContent = 'Release date unavailable';
       if (status) status.textContent = 'Live release history is temporarily unavailable. The release notes below are still available.';
     }
   }
