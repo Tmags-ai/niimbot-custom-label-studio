@@ -5,12 +5,13 @@
   const github = 'https://github.com/' + repository;
   const baseline = '62b4c515e450d02b64da3bfdd0a1c891d9b1e60e';
   const baselineRun = 223;
-  const cacheKey = 'niimbot-published-releases-v1';
+  const baselineCreated = '2026-12-18T04:52:52Z';
+  const cacheKey = 'niimbot-successful-releases-v2';
   const dateLabel = value => new Intl.DateTimeFormat(undefined, {
     year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'
   }).format(new Date(value));
-  // The deployment build number makes each version stable across refreshes and history limits.
-  const releaseVersion = run => 'v1.0.' + (run.run_number - baselineRun);
+  // Assign one version to each distinct successfully published commit.
+  const releaseVersion = run => 'v1.0.' + run.releaseIndex;
   const validRun = run => run.conclusion === 'success' &&
     run.path === 'dynamic/pages/pages-build-deployment' && run.head_branch === 'main' &&
     run.run_number >= baselineRun && /^[a-f0-9]{40}$/.test(run.head_sha) &&
@@ -20,10 +21,38 @@
     if (!response.ok) throw new Error('GitHub returned ' + response.status);
     return response.json();
   }
+  function numberReleases(rawRuns) {
+    const unique = new Map();
+    const chronological = rawRuns.filter(validRun).sort((a, b) => a.run_number - b.run_number);
+    for (const run of chronological) {
+      if (!unique.has(run.head_sha)) unique.set(run.head_sha, run);
+    }
+    const runs = [...unique.values()];
+    // Never silently renumber a partial history.
+    if (runs[0]?.head_sha !== baseline) throw new Error('Release history is incomplete');
+    return runs.map((run, releaseIndex) => ({ ...run, releaseIndex })).reverse();
+  }
+  async function publishedRuns() {
+    const query = '/actions/runs?per_page=100&branch=main&status=success&created=' +
+      encodeURIComponent('>=' + baselineCreated);
+    const runs = [];
+    for (let page = 1; ; page++) {
+      const data = await getJson(api + query + '&page=' + page);
+      if (!Array.isArray(data.workflow_runs)) throw new Error('Invalid publication history');
+      runs.push(...data.workflow_runs);
+      if (runs.length >= data.total_count) break;
+      if (data.workflow_runs.length < 100 || page === 10) {
+        throw new Error('Release history requires a new numbering checkpoint');
+      }
+    }
+    return numberReleases(runs);
+  }
   function storedReleases() {
     try {
       const cache = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
-      if (cache && Array.isArray(cache.runs) && cache.runs.every(validRun)) return cache;
+      if (cache && Array.isArray(cache.runs) && cache.runs.length &&
+          cache.runs.every((run, index) => validRun(run) && run.releaseIndex === cache.runs.length - 1 - index) &&
+          cache.runs.at(-1).head_sha === baseline) return cache;
     } catch {}
     return null;
   }
@@ -31,13 +60,7 @@
     const cache = storedReleases();
     if (cache && Date.now() - cache.checked < 60000) return { runs: cache.runs, cached: false };
     try {
-      const data = await getJson(api + '/actions/runs?per_page=100&branch=main&status=success');
-      const unique = new Map();
-      for (const run of data.workflow_runs.filter(validRun)) {
-        if (!unique.has(run.head_sha)) unique.set(run.head_sha, run);
-      }
-      const runs = [...unique.values()].sort((a, b) => b.run_number - a.run_number);
-      if (!runs.length) throw new Error('No published versions found');
+      const runs = await publishedRuns();
       try { sessionStorage.setItem(cacheKey, JSON.stringify({ checked: Date.now(), runs })); } catch {}
       return { runs, cached: false };
     } catch (error) {
