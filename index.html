@@ -2285,6 +2285,7 @@ function formatVialLayer(layer,text){
  if(layer.vialStyle==='multidose-volume-wrapped')return text+' Multiple\nDose Vial';
  if(layer.vialStyle==='compact-row')return text.replace(/ (mg|mcg) = /,'$1 = ').replace(' units','u');
  if(layer.vialStyle==='reverse-row')return text.replace(/^(.*) (mg|mcg) = (.*) units$/,'$3units = $1$2');
+ if(layer.vialStyle==='reverse-slash-uppercase')return text.replace(/^(.*) (mg|mcg) = (.*) units$/i,(_,amount,unit,units)=>units+'u/'+amount+unit.toUpperCase());
  if(layer.vialStyle==='compact-amount')return text.replace(' MG','MG');
  if(layer.vialStyle==='pen-summary')return text.replace('mL','ml')+' Pen';
  return text;
@@ -2613,12 +2614,15 @@ async function decodeProjectLayerImage(layer){
   delete layer.img;layer.imageLoadFailed=true;return false;
  }
 }
-const publishedAraTemplateUrl='./template-files/ara-290-peptide-landscape.json';
-async function readPublishedAraTemplate(){
- const response=await fetch(publishedAraTemplateUrl,{cache:'no-store'});
- if(!response.ok)throw Error('The updated ARA-290 template could not load. Please try again.');
+const publishedTemplates={
+ 'ara-290':{url:'./template-files/ara-290-peptide-landscape.json',filename:'08-ara-290-peptide-landscape.json'},
+ 'reta-wellness':{url:'./template-files/reta-wellness-performance-50x30-landscape.json',filename:'12-reta-wellness-performance-50x30-landscape.json'}
+};
+async function readPublishedTemplate(key){
+ const response=await fetch(publishedTemplates[key].url,{cache:'no-store'});
+ if(!response.ok)throw Error('The updated template could not load. Please try again.');
  const project=await response.json();
- if(!Array.isArray(project.items)||!project.items.length)throw Error('The published ARA-290 template is invalid.');
+ if(!Array.isArray(project.items)||!project.items.length)throw Error('The published template is invalid.');
  return project;
 }
 function olderAraGalleryProject(template){
@@ -3119,10 +3123,10 @@ $('themeToggle').onclick=()=>{lightTheme=!lightTheme;applyStudioTheme();try{loca
   const localTemplate=new URLSearchParams(location.search).get('localTemplate');
   const pending=sessionStorage.getItem('niimbot-open-template');
   const publishedTemplate=new URLSearchParams(location.search).get('template');
-  if(publishedTemplate==='ara-290'){
+  if(Object.hasOwn(publishedTemplates,publishedTemplate)){
    sessionStorage.removeItem('niimbot-open-template');
-   const project=await readPublishedAraTemplate();
-   const loaded=await importEditableProject(new File([JSON.stringify(project)],'08-ara-290-peptide-landscape.json',{type:'application/json'}));
+   const project=await readPublishedTemplate(publishedTemplate);
+   const loaded=await importEditableProject(new File([JSON.stringify(project)],publishedTemplates[publishedTemplate].filename,{type:'application/json'}));
    if(loaded){document.querySelector('[data-open-tab="studio"]').click();history.replaceState(null,'',location.pathname+'?tab=studio');}
   }
   else if(localTemplate){const row=await projectStore('readonly',store=>store.get(localTemplate));if(!row||!row.key.startsWith('template:'))throw Error('Saved template not found.');await loadStoredProject(row);history.replaceState(null,'',location.pathname+'?tab=studio');}
@@ -3131,7 +3135,7 @@ $('themeToggle').onclick=()=>{lightTheme=!lightTheme;applyStudioTheme();try{loca
    const template=JSON.parse(pending);
    // Repair stale copies of this built-in template handed off by cached gallery pages.
    if(olderAraGalleryProject(template)){
-    try{template.project=await readPublishedAraTemplate();}
+    try{template.project=await readPublishedTemplate('ara-290');}
     catch(error){console.warn('Updated ARA-290 template unavailable:',error);}
    }
    await importEditableProject(new File([JSON.stringify(template.project)],template.name,{type:'application/json'}));
@@ -3141,7 +3145,7 @@ $('themeToggle').onclick=()=>{lightTheme=!lightTheme;applyStudioTheme();try{loca
    if(row)await loadStoredProject(row,false);
   }
   await refreshRecentProjects();
- }catch(err){$('autosaveStatus').textContent='Project recovery unavailable: '+err.message;status('Project recovery unavailable: '+err.message);if(new URLSearchParams(location.search).get('template')==='ara-290')alert(err.message);}
+ }catch(err){$('autosaveStatus').textContent='Project recovery unavailable: '+err.message;status('Project recovery unavailable: '+err.message);if(Object.hasOwn(publishedTemplates,new URLSearchParams(location.search).get('template')))alert(err.message);}
  setInterval(()=>{void autosaveDraft();},1500);
  window.addEventListener('pagehide',()=>{void autosaveDraft();});
 })();
