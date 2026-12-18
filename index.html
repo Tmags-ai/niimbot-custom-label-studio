@@ -636,9 +636,22 @@ function makeGroupHeader(members,selected){
  const rename=document.createElement('button');rename.type='button';rename.textContent='Rename';
  rename.setAttribute('aria-label','Rename group '+group.groupName);
  rename.onclick=()=>{
-  const name=prompt('Group name',group.groupName)?.trim().slice(0,60);
-  if(!name||name===group.groupName)return;
-  recordLayerEdit();for(const member of members)member.groupName=name;selection();
+  const input=document.createElement('input');input.type='text';input.maxLength=60;input.value=group.groupName;
+  input.setAttribute('aria-label','Group name');input.style.flex='1';input.style.minWidth='100px';
+  const save=document.createElement('button');save.type='button';save.textContent='Save';
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';
+  const applyName=()=>{
+   const name=input.value.trim();
+   if(!name){input.focus();return;}
+   if(name!==group.groupName){recordLayerEdit();for(const member of members)member.groupName=name;}
+   selection();
+  };
+  save.onclick=applyName;cancel.onclick=()=>selection();
+  input.addEventListener('keydown',event=>{
+   if(event.key==='Enter'){event.preventDefault();applyName();}
+   if(event.key==='Escape'){event.preventDefault();selection();}
+  });
+  header.replaceChildren(collapse,input,save,cancel);input.focus();input.select();
  };
  header.append(collapse,select,rename);
  return header;
