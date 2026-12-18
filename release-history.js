@@ -56,9 +56,9 @@
     } catch {}
     return null;
   }
-  async function releases() {
+  async function releases(force = false) {
     const cache = storedReleases();
-    if (cache && Date.now() - cache.checked < 60000) return { runs: cache.runs, cached: false };
+    if (!force && cache && Date.now() - cache.checked < 60000) return { runs: cache.runs, cached: false };
     try {
       const runs = await publishedRuns();
       try { sessionStorage.setItem(cacheKey, JSON.stringify({ checked: Date.now(), runs })); } catch {}
@@ -115,14 +115,71 @@
     });
     container.replaceChildren(fragment);
   }
+  function monitorUpdates(initialRelease) {
+    const notice = document.getElementById('studioUpdateNotice');
+    const message = document.getElementById('studioUpdateMessage');
+    const refresh = document.getElementById('studioUpdateRefresh');
+    const dismiss = document.getElementById('studioUpdateDismiss');
+    if (!notice || !message || !refresh || !dismiss) return;
+    let loaded = initialRelease;
+    let latest = null;
+    let dismissed = null;
+    let checking = false;
+    let lastCheck = Date.now();
+    const badge = document.getElementById('appVersion');
+    const date = document.getElementById('appReleaseDate');
+    async function check() {
+      if (checking || document.visibilityState === 'hidden' || Date.now() - lastCheck < 60000) return;
+      checking = true;
+      lastCheck = Date.now();
+      try {
+        const { runs, cached } = await releases(true);
+        if (cached) return;
+        const current = runs[0];
+        if (!loaded) {
+          loaded = current;
+          badge.textContent = 'Studio ' + releaseVersion(current);
+          date.dateTime = current.updated_at;
+          date.textContent = 'Released ' + dateLabel(current.updated_at);
+          return;
+        }
+        if (current.releaseIndex <= loaded.releaseIndex || current.head_sha === loaded.head_sha) return;
+        latest = current;
+        if (dismissed === latest.head_sha) return;
+        message.textContent = 'Studio ' + releaseVersion(latest) + ' is available. Refresh after finishing your work.';
+        notice.hidden = false;
+      } catch {
+        // A temporary network failure must not interrupt the editor.
+      } finally {
+        checking = false;
+      }
+    }
+    dismiss.addEventListener('click', () => {
+      dismissed = latest?.head_sha;
+      notice.hidden = true;
+    });
+    refresh.addEventListener('click', async () => {
+      refresh.disabled = true;
+      try {
+        if (typeof window.studioRefreshForUpdate === 'function') await window.studioRefreshForUpdate();
+      } finally {
+        refresh.disabled = false;
+      }
+    });
+    window.setInterval(check, 5 * 60 * 1000);
+    window.addEventListener('focus', check);
+    document.addEventListener('visibilitychange', check);
+  }
   async function init() {
     const badge = document.getElementById('appVersion');
     const releaseDate = document.getElementById('appReleaseDate');
     const history = document.getElementById('releaseHistory');
     const status = document.getElementById('releaseStatus');
+    let loaded = null;
     try {
-      const { runs, cached } = await releases();
+      const { runs, cached } = await releases(Boolean(badge));
       const current = runs[0];
+      loaded = current;
       if (badge) badge.textContent = 'Studio ' + releaseVersion(current);
       if (releaseDate) {
         releaseDate.dateTime = current.updated_at;
@@ -137,6 +194,7 @@
       if (releaseDate) releaseDate.textContent = 'Release date unavailable';
       if (status) status.textContent = 'Live release history is temporarily unavailable. The release notes below are still available.';
     }
+    if (badge) monitorUpdates(loaded);
   }
   init();
 })();
