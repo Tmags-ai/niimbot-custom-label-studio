@@ -622,6 +622,44 @@ function selectGroup(members){
 function removeGroupMetadata(layer){
  delete layer.groupId;delete layer.groupName;delete layer.groupColor;delete layer.groupCollapsed;delete layer.groupSnapCenterX;delete layer.groupSnapCenterY;
 }
+function groupStackRange(items,layer){
+ const index=items.indexOf(layer);
+ if(!layer.groupId)return {first:index,last:index};
+ const indexes=items.flatMap((item,i)=>item.groupId===layer.groupId?[i]:[]);
+ const first=indexes[0],last=indexes.at(-1);
+ return last-first+1===indexes.length?{first,last}:null;
+}
+function packGroupAtHighest(items,groupId){
+ const members=items.filter(item=>item.groupId===groupId);
+ if(members.length<2)return items;
+ const highest=items.lastIndexOf(members.at(-1));
+ const remaining=items.filter(item=>item.groupId!==groupId);
+ let insertion=items.slice(0,highest+1).filter(item=>item.groupId!==groupId).length;
+ // If the insertion would split another group, place it above that group.
+ const neighbor=remaining[insertion-1]?.groupId;
+ if(neighbor&&remaining[insertion]?.groupId===neighbor){
+  while(remaining[insertion]?.groupId===neighbor)insertion++;
+ }
+ return [...remaining.slice(0,insertion),...members,...remaining.slice(insertion)];
+}
+function moveLayerStack(items,layer,direction){
+ const index=items.indexOf(layer),adjacent=index+direction;
+ if(index<0||adjacent<0||adjacent>=items.length)return items;
+ const neighbor=items[adjacent];
+ const source=groupStackRange(items,layer),target=groupStackRange(items,neighbor);
+ const next=[...items];
+ if(!source||!target||(layer.groupId&&layer.groupId===neighbor.groupId)){
+  [next[index],next[adjacent]]=[next[adjacent],next[index]];
+  return next;
+ }
+ const first=direction>0?source:target,last=direction>0?target:source;
+ return [...items.slice(0,first.first),...items.slice(last.first,last.last+1),...items.slice(first.first,first.last+1),...items.slice(last.last+1)];
+}
+function arrangeGroupStack(groupId){
+ const members=studio.items.filter(item=>item.groupId===groupId);
+ if(!members.length||groupStackRange(studio.items,members[0]))return;
+ recordLayerEdit();studio.items=packGroupAtHighest(studio.items,groupId);selection();status('Group layers are now together in the stack.');
+}
 function updateGroupMembership(group,mode,layers){
  const candidates=layers.filter(layer=>mode==='add'?layer.groupId!==group.groupId:layer.groupId===group.groupId);
  if(!candidates.length){status(mode==='add'?'Check at least one layer outside this group.':'Check at least one member of this group.');return;}
@@ -632,6 +670,7 @@ function updateGroupMembership(group,mode,layers){
   else removeGroupMetadata(layer);
   checkedLayers.delete(layer.id);
  }
+ if(mode==='add')studio.items=packGroupAtHighest(studio.items,group.groupId);
  selection();
  status((mode==='add'?'Added ':'Removed ')+candidates.length+(candidates.length===1?' layer ':' layers ')+(mode==='add'?'to ':'from ')+groupName+'.');
 }
@@ -707,6 +746,9 @@ function makeGroupHeader(members,selected){
  rotate.disabled=members.some(item=>item.locked);
  rotate.onclick=()=>rotateSelectedGroup(group.groupId,90);
  header.append(collapse,select,rename,addChecked,removeChecked,duplicate,rotate);
+ if(!groupStackRange(studio.items,group)){
+  const arrange=document.createElement('button');arrange.type='button';arrange.textContent='Arrange group';arrange.setAttribute('aria-label','Arrange '+group.groupName+' together in layer stack');arrange.onclick=()=>arrangeGroupStack(group.groupId);header.append(arrange);
+ }
  return header;
 }
 function selectedGroup(layer){
@@ -765,6 +807,7 @@ $('groupLayers').onclick=()=>{
  const members=new Set(layers.flatMap(selectedGroup)),groupId=Date.now()+Math.random();
  const groupName=nextGroupName(groups),groupColor=nextGroupColor(groups);
  for(const layer of members)Object.assign(layer,{groupId,groupName,groupColor,groupCollapsed:false,groupSnapCenterX:true,groupSnapCenterY:true});
+ studio.items=packGroupAtHighest(studio.items,groupId);
  checkedLayers.clear();studio.selected=layers[0].id;selection();
 };
 $('ungroupLayers').onclick=()=>{
@@ -1085,7 +1128,7 @@ if(['qr','square','circle'].includes(el.type)){const d=dims();el.h=el.w*d.w_px/d
   const detach=document.createElement('button');detach.type='button';detach.textContent='↗';detach.title='Remove from group';detach.setAttribute('aria-label','Remove '+layerLabel(el)+' from '+el.groupName);
   detach.onclick=()=>updateGroupMembership(groups.get(el.groupId)[0],'remove',[el]);div.append(detach);
  }
- for(const [txt,dir] of [['↑',1],['↓',-1]]){let b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-label',dir===1?'Move layer up':'Move layer down');b.onclick=()=>{let i=studio.items.indexOf(el),j=i+dir;if(j>=0&&j<studio.items.length){recordLayerEdit();[studio.items[i],studio.items[j]]=[studio.items[j],studio.items[i]];selection();render();}};div.append(b)}$('layers').append(div)});render();}
+ for(const [txt,dir] of [['↑',1],['↓',-1]]){let b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-label',dir===1?'Move layer up':'Move layer down');b.onclick=()=>{const next=moveLayerStack(studio.items,el,dir);if(next!==studio.items){recordLayerEdit();studio.items=next;selection();}};div.append(b)}$('layers').append(div)});render();}
 $('aspectlock').addEventListener('change',()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();el.aspectLocked=$('aspectlock').checked;}});
 for(const [id,key] of [['snapCenterX','snapCenterX'],['snapCenterY','snapCenterY']])$(id).addEventListener('change',()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();for(const member of selectedGroup(el))member[el.groupId?(key==='snapCenterX'?'groupSnapCenterX':'groupSnapCenterY'):key]=$(id).checked;}});
 function textAlignment(value){
