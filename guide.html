@@ -17,6 +17,7 @@ nav{position:sticky;top:1rem;border-left:2px solid var(--line);padding-left:1rem
 article{background:white;padding:clamp(1rem,4vw,2.3rem);border:1px solid var(--line);border-radius:1rem;margin-bottom:1.5rem;scroll-margin-top:1rem}
 h2,h3,h4{line-height:1.25}h2{font-size:clamp(1.45rem,4vw,2rem);margin:0 0 .4rem}h3{margin:1.6rem 0 .55rem}h4{margin:1rem 0 .35rem}p{margin:.6rem 0}li+li{margin-top:.45rem}ol,ul{padding-left:1.4rem}
 .open{font-weight:700}.note{background:#eaf2fb;border-left:4px solid #3a72a9;padding:.75rem 1rem;margin:1rem 0}.note p:first-child{margin-top:0}.note p:last-child{margin-bottom:0}
+.table-scroll{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{text-align:left;vertical-align:top;padding:.55rem .65rem;border-bottom:1px solid var(--line)}th{background:#eaf2fb}td:first-child{font-weight:650}caption{text-align:left;font-weight:750;padding:.35rem 0}
 dl{margin:.65rem 0}dt{font-weight:750;margin-top:.65rem}dd{margin:0;color:var(--muted)}code{font-size:.92em;background:#eef2f7;padding:.1em .25em;border-radius:.25em;overflow-wrap:anywhere}
 pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5rem}pre code{background:none;padding:0;overflow-wrap:normal}footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
 @media(max-width:720px){.layout{grid-template-columns:1fr;gap:1rem}nav{position:static}.hero{padding-bottom:2rem}}
@@ -38,6 +39,8 @@ pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5
 <a href="#custom-label">Custom Label</a>
 <a href="#preview-zoom" style="padding-left:1rem">Preview zoom</a>
 <a href="#layer-editing" style="padding-left:1rem">Layer editing</a>
+<a href="#cutouts" style="padding-left:1rem">Cutout / show label stock</a>
+<a href="#label-stock" style="padding-left:1rem">Label stock preview</a>
 <a href="#vial-calc" style="padding-left:1rem">Vial Calc</a>
 <a href="#import-label">Import Label</a>
 <a href="#import-layers" style="padding-left:1rem">Import Layers</a>
@@ -148,11 +151,30 @@ pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5
 <dt>Ink and ribbon</dt><dd><strong>Ribbon / layer color</strong> assigns the object to a physical ribbon pass. <strong>Object color</strong>, <strong>Shape fill</strong>, and <strong>Invert black / white</strong> affect how the object renders. For white lettering in a monochrome design, place it above a solid dark background and preview the result.</dd>
 </dl>
 <p>To soften a rectangle, square, triangle, or hexagon, select the shape and open <strong>Advanced positioning and size</strong>. Adjust <strong>Corner rounding (%)</strong> in 0.5-point steps. Use 0% for sharp corners.</p>
-<h3>Make a cutout</h3>
-<p>Built-in templates already have cutout lettering, white icons, light artwork and decorative lines enabled wherever those details appear over black banners or backgrounds. The underlying label stock color or finish shows through the cutouts. Refrigeration symbols with black square backgrounds use separate background and cutout image layers. Place a text, shape, line, image, or QR layer above the ink you want to remove and check <strong>Cutout (show label stock)</strong> in its layer settings. For example, place text above a solid black square to open letter-shaped gaps. The printer leaves those gaps unprinted in every ribbon pass, so the label stock shows through. Layers above the cutout can still print in that area.</p>
-<h3>Preview label stock colors and finishes</h3>
-<p>Above the live preview, check <strong>Label stock preview</strong> and open the stock preset menu. Each preset includes a small swatch showing its simulated color or finish. The selected swatch remains visible beside the preset name when the menu closes. Use the arrow keys to browse, Enter to select, and Escape to close the menu. The same controls are available when designing custom labels or importing artwork. Choose Auto / default for the usual preview, White, Clear, Matte Black, Gloss Black, Silver, Matte Silver, Brushed Silver, Laser Silver / Hologram, Diamond Laser, Heart Laser, Gold, Transparent Glitter Gold, Gradient Pearl Pink, Purple (Flex / Vial), Kraft, or Yellow. The preprinted vial stock group offers <strong>Vial Stripe — Blue, Red, and Green</strong>, each showing a white label with a colored edge stripe and a pale matching information band. The pattern rotates with portrait orientation, and the swatches show the landscape pattern. Selecting any of these three stocks automatically sets the label size to 40 × 20 mm. The current landscape or portrait orientation is preserved. Its edge stripe is approximately 2 mm wide, and its pale band is approximately 27 × 3.2 mm, positioned 4.5 mm from the left and 10 mm from the top in landscape. These dimensions and colors are measured estimates from the supplied reference image. The metallic, clear, and specialty finishes are screen approximations of physical stock. Clear uses a checkerboard to represent transparent film.</p>
-<p>Choose <strong>Custom solid color</strong> to pick a specific color or <strong>Custom gradient</strong> to choose two colors and a horizontal, vertical, or diagonal blend. Uncheck <strong>Label stock preview</strong> to hide the selected finish while retaining its settings. These settings are saved in editable project JSON. The selected finish is for on-screen visualization. Print passes and print-ready PNGs use the ink artwork. The colored edge and information band are already on the preprinted stock, so the preview does not add them to the print output. On black-and-white artwork, unprinted areas show the chosen stock. White ribbon artwork in a multi-ribbon design remains white ink. See the <a href="https://www.niimbot.com/us/products/colorful-thermal-transfer-label-printer-labels-for-m2-m3">NIIMBOT M2/M3 stock catalog</a> for available physical rolls.</p>
+<h3 id="cutouts">Make a cutout (show label stock)</h3>
+<p>Use a cutout when letters, icons, logos, or decorative artwork need to reveal the actual paper or film beneath a filled area. The cutout removes ink from the layers underneath it in every ribbon pass. Anything printed by layers placed above the cutout can still cover that area.</p>
+<ol>
+<li>Add a rectangle or another shape and set its fill to <strong>Solid black</strong>. Position it where the dark background should appear.</li>
+<li>Add text, a line, an image, an icon, another shape, or a QR layer above the background. Use the arrows in <strong>Layers</strong> to keep it above the ink you want to remove.</li>
+<li>Select that item and check <strong>Cutout (show label stock)</strong> in its layer settings. For an image with a light symbol on a dark background, enable <strong>Use light pixels as printable ink</strong> to cut out the light part of the image.</li>
+<li>Turn on <a href="#label-stock">Label stock preview</a> and choose your actual stock. The cutout should reveal its color or pattern in the live preview. For example, gold lettering appears inside a black banner when Gold stock is selected.</li>
+<li>Use <strong>Download exact print-ready PNG</strong> or print one test label to check the shapes and holes. Only the remaining ink is sent to the printer, so the cutout areas expose the physical stock.</li>
+</ol>
+<p>In <strong>Multi-Ribbon</strong> mode, an ordinary white layer represents white ink. Turning on Cutout removes ink in that layer’s shape across the underlying color passes and excludes the layer from the assigned ribbon list. This lets you create silver or colored lettering with a black ribbon on the corresponding stock.</p>
+<div class="note"><p><strong>Built-in templates:</strong> Light lettering, symbols, logos, and decorative lines over black banners already have Cutout checked. Weekly Tracker and Pen Information use a separate dark background and snowflake cutout. Pen Label Main includes cutouts for its branding, underline, snowflake, and light text. Open these designs from the current <a href="#label-templates">Label Templates</a> library to get the corrected settings automatically.</p><p>Select any individual cutout layer to verify the checkbox in its settings. Keep the background and cutout above it in the proper layer order if you move or resize them.</p></div>
+<h3 id="label-stock">Preview label stock colors and finishes</h3>
+<ol>
+<li>Above the live label preview, check <strong>Label stock preview</strong> and open the stock preset menu.</li>
+<li>Choose a preset using its name and color swatch. The selected swatch remains next to the preset name. You can also use the arrow keys, Enter to select, and Escape to close.</li>
+<li>Uncheck <strong>Label stock preview</strong> to hide the simulated stock color temporarily. Your selected preset and colors are stored in the editable project.</li>
+</ol>
+<p>Stock previews are available in Custom Label and Import Label. Choose Auto / default, White, Clear, Matte Black, Gloss Black, Silver, Matte Silver, Brushed Silver, Laser Silver / Hologram, Diamond Laser, Heart Laser, Gold, Transparent Glitter Gold, Gradient Pearl Pink, Purple (Flex / Vial), Kraft, or Yellow. Clear uses a checkerboard to represent transparent film. Specialty and metallic finishes approximate the actual physical rolls on screen.</p>
+<h4>Preprinted 40 × 20 mm vial stock</h4>
+<p>Choose <strong>Vial Stripe — Blue</strong>, <strong>Vial Stripe — Red</strong>, or <strong>Vial Stripe — Green</strong> under <strong>Preprinted vial stock (40 × 20 mm)</strong>. Selecting one automatically sets the shared label size to 40 × 20 mm and preserves the current portrait or landscape orientation. In landscape, the narrow stripe is at the left edge and the lighter matching information band runs horizontally. The preview rotates with portrait orientation.</p>
+<p>Estimated from the reference roll, the vertical stripe is about 2 mm wide. The pale horizontal band measures about 27 × 3.2 mm and begins about 4.5 mm from the left edge and 10 mm from the top in landscape. Use a 40 × 20 mm design for this stock so its artwork fits the roll. The actual manufactured dimensions and colors may vary slightly.</p>
+<h4>Custom colors and gradients</h4>
+<p>Select <strong>Custom solid color</strong> to choose a specific stock color or <strong>Custom gradient</strong> to choose two colors and a horizontal, vertical, or diagonal blend. These options work with the preview toggle and cutout layers.</p>
+<div class="note"><p><strong>Stock preview and printing:</strong> The colors, gradient and preprinted stripes represent the paper or film already loaded in the printer. Print passes and print-ready PNGs contain your ink artwork. Use cutouts to let the chosen physical stock show through. For the available rolls, see the <a href="https://www.niimbot.com/us/products/colorful-thermal-transfer-label-printer-labels-for-m2-m3">NIIMBOT M2/M3 stock catalog</a>.</p></div>
 <h3>Print in black and white</h3>
 <p>In Black &amp; White mode, use <strong>Object color</strong> for text and outlines and <strong>Shape fill</strong> for the inside of shapes. White leaves the label stock exposed where it covers black artwork. The ribbon selector appears in Multi-Ribbon mode. When dragging a layer’s rotation handle, it snaps near right angles. Hold Shift to restrict the drag to 90-degree increments.</p>
 <ol>
@@ -169,21 +191,35 @@ pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5
 <li>Test with one spare label first. When an edge or alignment looks off, choose the relevant ribbon and download its print-ready PNG for comparison.</li>
 </ol>
 <h3 id="vial-calc">Use Vial Calc</h3>
-<p>In the <strong>Concentration</strong> settings, use <strong>Include “Concentration” on label</strong> to choose whether the linked layer includes the word Concentration or displays only the calculated value and units. The checkbox starts enabled and is saved with exported editable projects.</p>
-<p>Enter the <strong>Compound Name</strong> at the top of Vial Calc. Every built-in template has a linked compound title that updates as you type, preserving its font, size, case style, alignment and position. On a template, click <strong>Select linked compound name layer</strong> to select the existing title for formatting. For a blank design, click <strong>Add compound name layer</strong> to create a linked title. The button automatically switches to Select when a linked title exists. Older built-in templates and imported projects with a Compound placeholder are linked when opened. For an existing custom design, select its title text layer and click <strong>Link existing text as compound name</strong> to reuse that layer. The field is saved with exported editable projects. Clear the field to display the Compound placeholder.</p>
-<p>Expand or collapse <strong>Concentration</strong>, <strong>Conversion</strong>, <strong>Protocol settings</strong> and <strong>Dates and times</strong> independently. The linked results list includes visibility checkboxes and buttons to select the corresponding layer. Click <strong>Reset calculator</strong> to clear calculator inputs after confirming. Linked calculator layers follow the updated values.</p>
-<p>Open <strong>Dates and times</strong> at the bottom of Vial Calc. Enter an <strong>Expiry date</strong> and click <strong>Add expiry date layer</strong>. Change the date in Vial Calc to update the layer. The label shows the date in your browser’s local format. Uncheck <strong>Show expiry on label</strong> to hide it while keeping the date in the project.</p>
-<p>Enter the actual local date and time in <strong>Reconstituted date and time</strong>, or click <strong>Use now</strong> to fill the field from your device. Click <strong>Add reconstitution layer</strong> to place it on the label. Later edits in Vial Calc update the layer. The Studio formats the timestamp using the browser’s locale. Use <strong>Show reconstitution on label</strong> to toggle the entire layer and <strong>Include time</strong> to switch between date-only and date-and-time display. Entering a date and time also updates older reconstitution layers.</p>
-<p>Use <strong>Add vial amount / volume layer</strong> to put the entered vial amount and final volume on your label, such as <strong>40mg / 2.4mL</strong>. Check <strong>Include “Pen” in amount / volume layer</strong> before adding it to get the pen format. This linked layer updates whenever either input changes.</p>
+<p>Open <strong>Vial Calc</strong> beneath the layer buttons in Custom Label. The calculator combines the compound name, vial information, concentration, conversion, protocol, and date fields with editable label layers. Linked layers update automatically when their inputs change.</p>
+<h4>Enter the compound name</h4>
 <ol>
-<li>In <strong>Custom Label</strong>, open <strong>Vial Calc</strong> below the layer buttons.</li>
-<li>Enter <strong>Vial amount (mg)</strong> and <strong>Final vial volume (mL)</strong>. Use the total volume of the finished solution. The calculator divides the amount by the final volume to show the concentration in mg/mL.</li>
-<li>To show a conversion, enter a <strong>Target amount (optional)</strong> and choose <strong>mg</strong> or <strong>mcg</strong>. Vial Calc displays the equivalent volume on the U-100 scale, which uses 100 markings per mL. The target must be positive and within the vial amount. If the conversion exceeds 100 units, the calculator flags it and leaves the conversion layer blank.</li>
-<li>Click <strong>Add concentration layer</strong> or <strong>Add U-100 conversion layer</strong> for one result, or <strong>Add both to label</strong> for both. Use <strong>Select layer</strong> beside a linked result to jump to its editing controls. Move, resize, and style the results like other text layers. The calculator shows <strong>(U-100)</strong> beside the conversion, and the linked layer uses the shorter <strong>mg = units</strong> format.</li>
-<li>Edit the numbers in Vial Calc to update any linked layers. Their position and styling stay in place. An invalid input clears the affected layer text until the result is valid again.</li>
-<li>Use <strong>Export editable project</strong> to save the calculator inputs and linked layers together. Reopen the JSON with <strong>Import project</strong> to change the numbers later.</li>
+<li>Type the name in <strong>Compound Name</strong> at the top of Vial Calc. All built-in templates use a linked Compound title, so the label updates instantly. Uppercase designs and the injection titles retain their existing text style and line breaks.</li>
+<li>Click <strong>Select linked compound name layer</strong> to select the template’s existing title. Change its font, size, color, placement, alignment or wrap setting in <strong>Layers</strong>.</li>
+<li>For a blank design, click <strong>Add compound name layer</strong>. For a custom design with an existing text title, select that text layer and choose <strong>Link existing text as compound name</strong>. The title then updates from the Compound Name field. Clearing the field displays the Compound placeholder.</li>
 </ol>
-<p>Under <strong>Show on label</strong>, check or uncheck <strong>Concentration</strong>, <strong>U-100 conversion</strong>, or <strong>Protocol</strong> independently. Hidden results keep their values, placement, and styling. Uncheck <strong>Protocol</strong> here to hide it from the printed label while keeping the schedule visible in the calculator. Visibility settings are saved with the editable project.</p>
+<p>Older built-in template titles are linked when opened and recognized compound placeholders in imported projects can also be reused. If an older template opens with the Add button active, select its title and use the link option. Export the project to keep the new link.</p>
+<h4>Calculate concentration, vial information and conversion</h4>
+<ol>
+<li>Expand <strong>Concentration</strong>. Enter <strong>Vial amount (mg)</strong> and <strong>Final vial volume (mL)</strong>. Use the total volume of the finished solution. Studio divides the amount by that volume to calculate the concentration in mg/mL.</li>
+<li>To show the amount and volume together, click <strong>Add vial amount / volume layer</strong>. Check <strong>Include “Pen” in amount / volume layer</strong> before adding it to use the pen format.</li>
+<li>Expand <strong>Conversion</strong> and enter the <strong>Target amount (optional)</strong> in mg or mcg. The result uses the U-100 scale of 100 markings per mL. Linked conversion-table templates show additional second, third and fourth target fields for their corresponding rows. Use the amounts and volume entered for your own vial. Invalid amounts or conversions exceeding 100 U-100 units produce an explanatory message.</li>
+<li>Click <strong>Add concentration layer</strong>, <strong>Add U-100 conversion layer</strong> or <strong>Add both to label</strong>. Existing linked layers update automatically. Move, resize and style them as ordinary text layers using the selected layer’s controls.</li>
+</ol>
+<h4>Choose which values appear on the label</h4>
+<ul>
+<li>Check <strong>Include “Concentration” on label</strong> to print wording such as <strong>Concentration 10 mg/mL</strong>. Uncheck it to show just <strong>10 mg/mL</strong>. Existing compact or colon-style templates preserve their format.</li>
+<li>Under <strong>Show on label</strong>, use the independent <strong>Concentration</strong>, <strong>U-100 conversion</strong>, and <strong>Protocol</strong> checkboxes to control entire layers. The word checkbox controls only the concentration prefix. The section’s visibility checkbox controls the entire concentration layer.</li>
+<li>In the linked results list, use the visibility checkboxes to show or hide individual linked layers and <strong>Select layer</strong> to adjust their font, size, position, rotation, alignment and cutout settings.</li>
+<li>Expand or collapse calculator sections to reduce scrolling. Use <strong>Reset calculator</strong> to reset the inputs after confirming. Hidden layers retain their styling and can be shown again.</li>
+</ul>
+<p>Changes to the compound name, calculator inputs, linked layers, and visibility or concentration-prefix settings are saved when you use <strong>Export editable project</strong>. Reopen the JSON with <strong>Import project</strong> to edit it later.</p>
+<h4>Reconstituted date, time and expiry date</h4>
+<ol>
+<li>Expand <strong>Dates and times</strong> at the bottom of Vial Calc. Enter the actual local date and time under <strong>Reconstituted date and time</strong>, or click <strong>Use now</strong> to fill it from the computer.</li>
+<li>Click <strong>Add reconstitution layer</strong>. Use <strong>Show reconstitution on label</strong> to toggle the layer and <strong>Include time</strong> to choose the full timestamp or date alone. Later edits update existing linked layers.</li>
+<li>Enter the <strong>Expiry date</strong> and click <strong>Add expiry date layer</strong>. Use <strong>Show expiry on label</strong> to toggle it. Both dates follow the browser’s local date format, and the timestamp follows its local date and time format.</li>
+</ol>
 <h4>Build and print a protocol schedule</h4>
 <p>Collapse <strong>Protocol settings</strong> to hide the controls while keeping the protocol layer enabled. In Clicks mode, <strong>Schedule</strong> can display portions with blank weeks. Add weeks to include a duration, or select weekdays on the final stage and leave its weeks blank to estimate vial coverage.</p>
 <p>In Clicks mode, both Grid and Schedule show calculated fractional counts when rounding is off. Vial Calc shows a warning when a count is fractional. Turn on <strong>Round fractional clicks down and show the corresponding mass</strong> to display the lower whole-click count and its corresponding mass.</p>
@@ -280,13 +316,46 @@ Product B,20 mg,LOT-002,2</code></pre>
 </article>
 <article id="label-templates">
 <h2>Label Templates</h2>
-<p>Open <a href="./templates.html?rev=stock-art-cutouts-3">Label Templates</a> from the Studio header to browse editable designs grouped by label size.</p>
+<p>Open <a href="./templates.html?rev=pen-main-fit-1">Label Templates</a> from the Studio header to browse the public library of editable landscape and portrait designs. Use Search, Category, Size and Orientation to find the layout you want. Each card includes a preview and an editable download.</p>
+<h3>Open and personalize a template</h3>
 <ol>
-<li>Choose a design for your roll size and click <strong>Open in Studio</strong> to load its editable layers directly, or click <strong>Download editable JSON</strong> for a copy to keep. If a previously downloaded template has missing artwork, reopen the current template from the gallery.</li>
-<li>Open <strong>Custom Label</strong> in Studio. Click <strong>Import project</strong> and choose the downloaded JSON. Studio loads its label size and layers and uses the saved orientation or the orientation in the template filename. For older files without either, set <strong>Orientation</strong> to match the design after importing and before editing. The first orientation change uses the original layer positions. Save any current work before importing.</li>
-<li>Enter the compound name in <strong>Vial Calc → Compound Name</strong>, then edit other text and artwork in <strong>Layers</strong>. For a card marked <strong>Vial Calc linked</strong>, update the values in Vial Calc to change the linked label text. The Compound · Wellness &amp; Performance template uses a compact units-to-mass badge. Enter your vial amount, final volume and target amount to update the badge. For a blank QR area, use <strong>+ QR</strong> to add your own code.</li>
-<li>Click <strong>Export editable project</strong> to save your edited version. Check the preview and print one test copy. If any imported image cannot be decoded, Studio keeps the remaining editable layers and marks the missing image in the layer list. Replace, hide, or delete the missing artwork before printing.</li>
+<li>Choose a template matching your physical label roll. Click <strong>Open in Studio</strong> to load it directly, or <strong>Download editable JSON</strong> to save it for later.</li>
+<li>To reopen a downloaded template, open Custom Label, click <strong>Import project</strong>, and choose the JSON. Studio loads saved dimensions and orientation. Save your current work before replacing it with a template.</li>
+<li>Open <a href="#vial-calc">Vial Calc</a> and enter the <strong>Compound Name</strong>. Every public template has a linked generic Compound title. Use the additional linked values for the design, and edit any other ordinary text and artwork in <strong>Layers</strong>.</li>
+<li>Choose <strong>Select linked compound name layer</strong> to style the title. Linked calculator values can also be resized, positioned and formatted. For fixed headings or badges, uncheck <strong>Wrap text</strong> to fit single-line text inside its existing box.</li>
+<li>Choose your physical <a href="#label-stock">label stock</a> to inspect the design. White lettering and artwork over black areas have <a href="#cutouts">Cutout (show label stock)</a> enabled. If an earlier copy lacks the settings, reopen the current template from the gallery. Studio repairs the built-in defaults when loading public templates.</li>
+<li>For a blank QR area, use <strong>+ QR</strong> and enter your own information. Review every sample text, date, lot and value before printing. Use <strong>Export editable project</strong> to save and reuse your personalized design.</li>
 </ol>
+<h3>Template library and linked fields</h3>
+<p>All titles are editable through Compound Name. Other linked calculator fields depend on the template’s design. Ordinary text remains editable in Layers.</p>
+<div class="table-scroll"><table>
+<caption>40 × 20 mm templates</caption>
+<thead><tr><th scope="col">Template</th><th scope="col">Orientation</th><th scope="col">Other linked fields</th></tr></thead>
+<tbody>
+<tr><td>Weekly Tracker</td><td>Portrait</td><td>Vial amount and volume, two conversions</td></tr>
+<tr><td>Vial Information</td><td>Landscape</td><td>Compound name only</td></tr>
+<tr><td>Powder Vial</td><td>Landscape</td><td>Compound name only</td></tr>
+<tr><td>Pen Information</td><td>Portrait</td><td>Pen amount and volume, concentration, conversion</td></tr>
+<tr><td>Storage Details</td><td>Landscape</td><td>Compound name only</td></tr>
+<tr><td>Bold Vial</td><td>Landscape</td><td>Compound name only</td></tr>
+<tr><td>Compound · Blue Brand</td><td>Landscape</td><td>Vial amount, conversion with vial volume</td></tr>
+<tr><td>Compound · Peptide</td><td>Landscape</td><td>Vial amount</td></tr>
+<tr><td>Compound · Weekly with 4 Conversions</td><td>Landscape</td><td>Vial amount and volume, four conversions</td></tr>
+<tr><td>Compound · Vial with 3 Conversions</td><td>Landscape</td><td>Vial amount and volume, three conversions</td></tr>
+<tr><td>Pen Label Main</td><td>Portrait</td><td>Concentration, conversion</td></tr>
+<tr><td>Pen with Chart</td><td>Portrait</td><td>Pen amount and volume, protocol grid, expiry date</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<caption>50 × 30 mm templates</caption>
+<thead><tr><th scope="col">Template</th><th scope="col">Orientation</th><th scope="col">Other linked fields</th></tr></thead>
+<tbody>
+<tr><td>Compound · Formula</td><td>Landscape</td><td>Compound name only</td></tr>
+<tr><td>Compound · Wellness &amp; Performance</td><td>Landscape</td><td>Compact units-to-mass conversion badge</td></tr>
+</tbody></table></div>
+<p>The Blue Brand template includes a blue-ribbon accent and a holographic stock preview. The Peptide template uses crisp individual graphics and an amount badge with cutout text. Wellness &amp; Performance includes aligned individual artwork, editable lot and expiry text, and a Vial Calc badge. Pen Label Main has single-line headings and values fitted to their respective bands. Pen with Chart has a linked protocol chart and expiry date.</p>
+<h3>Save your own reusable templates</h3>
+<p>Open <strong>Recent projects and recovery</strong>, enter a template name, and choose <strong>Save current design as template</strong>. Open <strong>My templates</strong> in Label Templates to reuse or export your saved design. Your local templates and recent projects are stored on your own device. Export JSON to keep a separate copy, share it, or move it to another device.</p>
+<p>When a previously imported image cannot be decoded, Studio keeps the remaining editable layers and marks the missing image in the layer list. Replace, hide or delete the missing artwork before printing. For an older public template with outdated artwork or styling, open the latest gallery copy.</p>
 </article>
 </main>
 </div>
