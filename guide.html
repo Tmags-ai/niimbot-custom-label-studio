@@ -80,6 +80,17 @@ pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5
 
 <article id="custom-label">
 <h2>Custom Label</h2>
+<h3>Faster editing and project recovery</h3>
+<ul>
+<li><strong>Open in Studio</strong> on a Label Templates card loads the editable design directly. Download editable JSON to keep or share a copy.</li>
+<li>Studio saves a draft locally in the browser. Refresh or reopen the Studio to recover it. Open <strong>Recent projects and recovery</strong> to recover the last draft or reopen a recently imported or exported project. Browser storage is device-specific. Export your JSON for a transferable backup.</li>
+<li>Use the eye icon on a layer row to toggle its visibility, including printing. Use the lock icon to prevent moving, resizing, rotating or deleting that layer. A locked group member prevents group dragging.</li>
+<li>Check two or more layer rows and choose <strong>Group checked layers</strong>. Drag a member to move the group, or drag a corner of its selection box to resize the whole group proportionally. Select a member and choose <strong>Ungroup selected</strong> to edit independently.</li>
+<li>Colored guide lines appear while dragging when the selected layer snaps to the label center, another layer, or the manual snap box.</li>
+<li>Double-click ordinary text in the preview to edit its contents. Use Vial Calc to change linked calculator text.</li>
+<li>Select a font and click <strong>Favorite selected font</strong> to toggle it in the Favorites section of the font dropdown.</li>
+<li>Keyboard shortcuts while the editor has focus: Ctrl+D (Cmd+D on Mac) duplicates, Delete removes the selected unlocked layer, Alt+L toggles the lock, Alt+C centers the selection, and arrow keys move a layer or group. Hold Shift with an arrow for fine nudging.</li>
+</ul>
 <a class="open" href="./index.html?tab=studio">Open Custom Label</a>
 <h3>Set up the canvas</h3>
 <p>Use the shared <strong>Label setup</strong> and <strong>Orientation</strong> controls to match the roll. Use <strong>Rotation</strong> for whole-design print rotation. Use <strong>Layer rotation (degrees)</strong> to turn just one selected item. The live preview shows the printable label. Artwork that extends beyond its edge is clipped.</p>
@@ -130,6 +141,7 @@ pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5
 <li>Test with one spare label first. When an edge or alignment looks off, choose the relevant ribbon and download its print-ready PNG for comparison.</li>
 </ol>
 <h3 id="vial-calc">Use Vial Calc</h3>
+<p>Expand or collapse <strong>Concentration</strong>, <strong>Conversion</strong>, <strong>Protocol settings</strong> and <strong>Dates and times</strong> independently. The linked results list includes visibility checkboxes and buttons to select the corresponding layer. Click <strong>Reset calculator</strong> to clear calculator inputs after confirming. Linked calculator layers follow the updated values.</p>
 <p>Open <strong>Dates and times</strong> at the bottom of Vial Calc. Enter an <strong>Expiry date</strong> and click <strong>Add expiry date layer</strong>. Change the date in Vial Calc to update the layer. The label shows the date in your browser’s local format. Uncheck <strong>Show expiry on label</strong> to hide it while keeping the date in the project.</p>
 <p>Enter the actual local date and time in <strong>Reconstituted date and time</strong>, or click <strong>Use now</strong> to fill the field from your device. Click <strong>Add reconstitution layer</strong> to place it on the label. Later edits in Vial Calc update the layer. The Studio formats the timestamp using the browser’s locale. Use <strong>Show reconstitution on label</strong> to toggle the entire layer and <strong>Include time</strong> to switch between date-only and date-and-time display. Entering a date and time also updates older reconstitution layers.</p>
 <p>Use <strong>Add vial amount / volume layer</strong> to put the entered vial amount and final volume on your label, such as <strong>40mg / 2.4mL</strong>. Check <strong>Include “Pen” in amount / volume layer</strong> before adding it to get the pen format. This linked layer updates whenever either input changes.</p>
@@ -178,7 +190,7 @@ pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5
 <p><strong>You can add editable layers on top of an imported label.</strong></p>
 <p>Leave the artwork loaded, switch to <strong>Custom Label</strong>, and add text, QR codes, shapes, or images. Adjust the new layers in the preview. To print the combined design, return to <strong>Import Label</strong> and use <strong>Print imported label copies</strong>. To reopen the combined design later, use <strong>Export editable project</strong> in Custom Label.</p>
 </div>
-<h3 id="import-layers">Import Layers for multi-ribbon printing</h3>
+<h3 id="import-layers">Import Layers for multi-ribbon printing</h3><p>In Multi-Ribbon mode, the color list shows the ribbon colors in the design and their assigned layers. A sent pass is marked after the print command completes. The next pending color is highlighted. Inspect the physical output before continuing. Reset the guide to start a new run. Choose <strong>Label stock preview color</strong> to preview colored stock. Open <strong>Ribbon alignment offsets</strong> and choose a ribbon to add independent horizontal and vertical offsets in millimeters to the printer alignment calibration. These offsets also apply to the exact print-ready PNG for that color.</p>
 <ol>
 <li>Set the label size and orientation, then choose <strong>Multi-Ribbon</strong> under <strong>Print mode</strong>. <strong>Import Layers</strong> has one upload slot each for black, white, gold, red, blue, and green.</li>
 <li>Export a separate full-size PNG, JPG, WebP, or PDF for each ribbon you plan to use. Keep the page size and position identical across files. Use dark artwork on white or transparent for every pass, including the white ribbon. Leave unused slots empty.</li>
