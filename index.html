@@ -1473,9 +1473,9 @@ function updateResizeOverlay(){
  resizeOverlay.style.display='block';resizeOverlay.style.left=(rect.left-pr.left+previewParent.scrollLeft+b.x*rect.width/100)+'px';resizeOverlay.style.top=(rect.top-pr.top+previewParent.scrollTop+b.y*rect.height/100)+'px';
  resizeOverlay.style.width=(b.w*rect.width/100)+'px';resizeOverlay.style.height=(b.h*rect.height/100)+'px';
 }
-function snappedLayerRotation(angle,force=false){
+function snappedLayerRotation(angle,force=false,tolerance=8){
  const rightAngle=Math.round(angle/90)*90;
- return force||Math.abs(angle-rightAngle)<=8?rightAngle:Math.round(angle*10)/10;
+ return force||Math.abs(angle-rightAngle)<=tolerance?rightAngle:Math.round(angle*10)/10;
 }
 c.addEventListener('dblclick',()=>{const layer=studio.items.find(item=>item.id===studio.selected);if(customTabActive&&layer?.type==='text'&&!isVialLayer(layer)){const value=prompt('Edit label text',layer.text||'');if(value!==null){recordLayerEdit();layer.text=value;selection();}}});
 function point(e){let r=c.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100};}
@@ -1518,7 +1518,7 @@ c.addEventListener('pointerdown',e=>{
  else if(finished&&!hasImportedRibbonComposition()){backgroundSelected=true;studio.selected=null;backgroundBounds=backgroundBounds||{x:0,y:0,w:100,h:100};studio.drag={mode:'move',x:p.x-backgroundBounds.x,y:p.y-backgroundBounds.y,background:true};c.setPointerCapture(e.pointerId);selection();}
  else{backgroundSelected=false;studio.selected=null;selection();}
 });
-window.addEventListener('pointermove',e=>{
+function updateStudioDrag(e){
  if(snapBoxDrag?.pointerId===e.pointerId){updateSnapBoxDrag(e);return;}
  if(!studio.drag)return;const p=point(e),d=studio.drag;
  const selected=studio.items.find(x=>x.id===studio.selected);const el=d.background?backgroundBounds:d.group?{...d.group.bounds}:selected;if(!el||(!d.background&&layerPositionLocked(selected)))return;
@@ -1526,7 +1526,7 @@ window.addEventListener('pointermove',e=>{
  if(d.mode==='rotate'){
   const rect=c.getBoundingClientRect();
   const angle=Math.atan2(p.y*rect.height/100-d.centerY,p.x*rect.width/100-d.centerX);
-  const rotation=snappedLayerRotation(d.initialRotation+(angle-d.startAngle)*180/Math.PI,e.shiftKey);
+  const rotation=snappedLayerRotation(d.initialRotation+(angle-d.startAngle)*180/Math.PI,e.shiftKey,d.group?14:8);
   if(d.group)rotateGroupMembers(d.group,rotation);else el.rotate=rotation;
   $('protate').value=selected.rotate;
   if(d.group){$('px').value=selected.x.toFixed(1);$('py').value=selected.y.toFixed(1);}
@@ -1556,7 +1556,8 @@ window.addEventListener('pointermove',e=>{
  if(d.group)applyGroupBounds(d.group,el);
  if(!d.background){for(const [id,key] of [['px','x'],['py','y'],['pw','w'],['ph','h']])$(id).value=Number((d.group?selected:el)[key]).toFixed(1);}
  render();updateResizeOverlay();
-});
+}
+window.addEventListener('pointermove',updateStudioDrag);
 window.addEventListener('pointerup',e=>{
  if(snapBoxDrag?.pointerId===e.pointerId){
   updateSnapBoxDrag(e);
@@ -1568,7 +1569,7 @@ window.addEventListener('pointerup',e=>{
    selection();
    status('Snap box set. Drag a layer near its center to align, or choose Manual snap box under Align with layer.');
   }else snapBoxDrag=null;
- }
+ }else if(studio.drag?.recorded||studio.drag?.background)updateStudioDrag(e);
  studio.drag=null;snapGuides={};updateSnapGuides();
 });
 window.addEventListener('pointercancel',e=>{if(snapBoxDrag?.pointerId===e.pointerId)stopDrawingSnapBox();studio.drag=null;snapGuides={};updateSnapGuides();});
