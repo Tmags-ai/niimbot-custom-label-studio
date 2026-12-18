@@ -635,6 +635,29 @@ function updateGroupMembership(group,mode,layers){
  selection();
  status((mode==='add'?'Added ':'Removed ')+candidates.length+(candidates.length===1?' layer ':' layers ')+(mode==='add'?'to ':'from ')+groupName+'.');
 }
+function duplicateLayerGroup(groupId){
+ if(batch.running)return;
+ const groups=initializeGroupMetadata(),members=groups.get(groupId);
+ if(!members?.length)return;
+ if(studio.items.length+members.length>200){status('The duplicated group would exceed the 200-layer project limit.');return;}
+ recordLayerEdit();
+ const names=new Set([...groups.values()].map(group=>group[0].groupName));
+ const base=members[0].groupName.slice(0,48)+' copy';
+ let groupName=base,suffix=2;
+ while(names.has(groupName))groupName=base+' '+suffix++;
+ const groupColor=nextGroupColor(groups),newGroupId=Date.now()+Math.random();
+ const idMap=new Map(members.map((member,index)=>[String(member.id),Date.now()+index+Math.random()]));
+ const copies=members.map(member=>{
+  const copy={...member,id:idMap.get(String(member.id)),groupId:newGroupId,groupName,groupColor,groupCollapsed:false,locked:false,x:member.x+5,y:member.y+5};
+  copy.initialBounds={x:copy.x,y:copy.y,w:copy.w,h:copy.h};
+  if(idMap.has(String(member.snapTarget)))copy.snapTarget=String(idMap.get(String(member.snapTarget)));
+  return copy;
+ });
+ studio.items.push(...copies);
+ checkedLayers.clear();backgroundSelected=false;
+ studio.selected=(copies.find(layerVisible)||copies[0]).id;
+ selection();status('Duplicated '+members.length+' layers as '+groupName+'.');
+}
 function makeGroupHeader(members,selected){
  const group=members[0],header=document.createElement('div');
  header.className='layer-group-header'+(selected?' group-selected':'');
@@ -676,7 +699,10 @@ function makeGroupHeader(members,selected){
  const removeChecked=document.createElement('button');removeChecked.type='button';removeChecked.textContent='Remove checked';
  removeChecked.setAttribute('aria-label','Remove checked layers from '+group.groupName);
  removeChecked.onclick=()=>updateGroupMembership(group,'remove',studio.items.filter(layer=>checkedLayers.has(layer.id)));
- header.append(collapse,select,rename,addChecked,removeChecked);
+ const duplicate=document.createElement('button');duplicate.type='button';duplicate.textContent='Duplicate group';
+ duplicate.setAttribute('aria-label','Duplicate group '+group.groupName);
+ duplicate.onclick=()=>duplicateLayerGroup(group.groupId);
+ header.append(collapse,select,rename,addChecked,removeChecked,duplicate);
  return header;
 }
 function selectedGroup(layer){
