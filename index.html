@@ -1491,7 +1491,7 @@ function wrapLabelParagraph(g,paragraph,width){
 function layoutLabelText(g,el,w,h){
  const paragraphs=String((!$('vialShowReconstitutedTime').checked&&el.reconstitutedDate)||el.text||'').split(/\r\n?|\n/);
  const desiredFs=Math.max(.5,Number(el.size)||.5)*300/72;
- const setFont=fs=>{g.font=(el.bold?'bold ':'')+fs+'px "'+(el.font||'Arial')+'"';};
+ const setFont=fs=>{g.font=(el.bold?'bold ':'')+fs+'px "'+(el.font||'Arial')+'",Arial,sans-serif';};
  const width=Math.max(.01,w),height=Math.max(.01,h);
  setFont(desiredFs);
  const widest=Math.max(1,...paragraphs.map(line=>g.measureText(line||' ').width));
@@ -2020,6 +2020,7 @@ document.addEventListener('keydown',e=>{const el=studio.items.find(x=>x.id===stu
 
 // Custom font registry. Font bytes travel with editable JSON projects.
 const customFonts=new Map();
+const customFontLicenses=new Map();
 let favoriteFonts=[];
 try{favoriteFonts=JSON.parse(localStorage.getItem('niimbot-favorite-fonts')||'[]');if(!Array.isArray(favoriteFonts))favoriteFonts=[];}catch{}
 function refreshFavoriteFonts(){
@@ -2453,7 +2454,7 @@ function serializeProjectImage(image){
  const data=canvas.toDataURL('image/png');serializedImageCache.set(image,data);return data;
 }
 function editableProject(){
- const project={version:1,orientation:$('labelOrientation').value,labelPreset:$('labelSizePreset').value,width:$('width').value,height:$('height').value,customFonts:Object.fromEntries(customFonts),vialCalc:vialInputs(),items:studio.items.map(({img,qrimg,imageLoadFailed,...rest})=>rest),rotation:$('rotation').value,fit:$('fit').value,customPrintMode:$('customPrintMode').value,importPrintMode:$('importPrintMode').value,labelStockColor:$('labelStockColor').value,labelStockEnabled:$('labelStockEnabled').checked,labelStockPreset:$('labelStockPreset').value,stockGradientStart:$('stockGradientStart').value,stockGradientEnd:$('stockGradientEnd').value,stockGradientDirection:$('stockGradientDirection').value,backgroundBounds:backgroundBounds?{...backgroundBounds}:null};
+ const project={version:1,orientation:$('labelOrientation').value,labelPreset:$('labelSizePreset').value,width:$('width').value,height:$('height').value,customFonts:Object.fromEntries(customFonts),customFontLicenses:Object.fromEntries(customFontLicenses),vialCalc:vialInputs(),items:studio.items.map(({img,qrimg,imageLoadFailed,...rest})=>rest),rotation:$('rotation').value,fit:$('fit').value,customPrintMode:$('customPrintMode').value,importPrintMode:$('importPrintMode').value,labelStockColor:$('labelStockColor').value,labelStockEnabled:$('labelStockEnabled').checked,labelStockPreset:$('labelStockPreset').value,stockGradientStart:$('stockGradientStart').value,stockGradientEnd:$('stockGradientEnd').value,stockGradientDirection:$('stockGradientDirection').value,backgroundBounds:backgroundBounds?{...backgroundBounds}:null};
  if(finished)project.backgroundImage=serializeProjectImage(finished);
  if(importRibbonLayers.size)project.importRibbons=Object.fromEntries([...importRibbonLayers].map(([color,{image,name}])=>[color,{name,src:serializeProjectImage(image)}]));
  return project;
@@ -2656,7 +2657,7 @@ async function importEditableProject(file,remember=true){
   let fontWarnings=0;
   if(data.customFonts&&typeof data.customFonts==='object'){
    for(const [name,source] of Object.entries(data.customFonts)){
-    try{await installCustomFont(name,source);}catch(err){fontWarnings++;console.warn('Custom font skipped:',name,err);}
+    try{await installCustomFont(name,source);const license=data.customFontLicenses?.[name];if(typeof license==='string'&&license.length<20000)customFontLicenses.set(name,license);}catch(err){fontWarnings++;console.warn('Custom font skipped:',name,err);}
    }
   }
   legacyImportBounds=null;
