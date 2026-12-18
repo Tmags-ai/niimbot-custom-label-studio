@@ -1833,7 +1833,7 @@ async function refreshRecentProjects(){
 async function loadStoredProject(row,openEditor=true){
  if(!row?.project||projectLoading)return;
  const file=new File([JSON.stringify(row.project)],row.name.endsWith('.json')?row.name:row.name+'.json',{type:'application/json'});
- await importEditableProject(file);if(openEditor)document.querySelector('[data-open-tab="studio"]').click();
+ await importEditableProject(file,row.key!=='draft');if(openEditor)document.querySelector('[data-open-tab="studio"]').click();
 }
 async function autosaveDraft(){
  if(projectLoading||batch.running||batch.original||studio.drag||importRibbonLoads.size)return;
@@ -1858,7 +1858,7 @@ $('projectfile').onchange=async e=>{
  const file=e.target.files?.[0];if(!file)return;
  try{await importEditableProject(file);}finally{e.target.value='';}
 };
-async function importEditableProject(file){
+async function importEditableProject(file,remember=true){
  if(projectLoading||batch.running)return;
  projectLoading=true;
  try{
@@ -1936,7 +1936,7 @@ async function importEditableProject(file){
   studio.selected=null;selection();render();
   projectName=file.name;
   status('Imported '+studio.items.length+' editable layers from '+file.name+(fontWarnings?' ('+fontWarnings+' custom fonts could not load)':'')+'.');
-  if(!file.name.endsWith('.draft.json'))rememberProject(projectName,editableProject()).catch(()=>{});
+  if(remember)rememberProject(projectName,editableProject()).catch(()=>{});
  }catch(err){
   console.error('Project import failed:',err);
   status('Project import failed: '+err.message);
