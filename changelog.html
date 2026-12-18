@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's New | NIIMBOT Custom Label Studio</title>
+<style>
+:root{color-scheme:light;--paper:#f4f6f9;--ink:#152337;--muted:#465a70;--line:#cdd8e5;--blue:#164e8c;--navy:#10243e}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif}
+a{color:var(--blue);text-underline-offset:.19em}a:focus-visible{outline:3px solid #d18400;outline-offset:4px}
+.wrap{width:min(70rem,calc(100% - 2rem));margin-inline:auto}.hero{background:var(--navy);color:white;padding:1.3rem 0 3.5rem}
+.brand{color:#bfd7f1;font-weight:750}.hero h1{font-size:clamp(2rem,6vw,3.75rem);line-height:1.05;max-width:18ch;margin:2rem 0 1rem}
+.hero p{max-width:58ch;color:#d0e0f2}.button{display:inline-block;background:#ffdb73;color:#152337;padding:.55rem 1rem;border-radius:.5rem;font-weight:750;text-decoration:none}
+.layout{display:grid;grid-template-columns:13.5rem minmax(0,1fr);gap:2rem;align-items:start;padding:2rem 0 3rem}
+nav{position:sticky;top:1rem;border-left:2px solid var(--line);padding-left:1rem}nav strong{display:block;margin-bottom:.4rem}nav a{display:block;padding:.35rem 0}
+article{background:white;padding:clamp(1rem,4vw,2.3rem);border:1px solid var(--line);border-radius:1rem;margin-bottom:1.5rem;scroll-margin-top:1rem}
+h2,h3,h4{line-height:1.25}h2{font-size:clamp(1.45rem,4vw,2rem);margin:0 0 .4rem}h3{margin:1.6rem 0 .55rem}h4{margin:1rem 0 .35rem}p{margin:.6rem 0}li+li{margin-top:.45rem}ol,ul{padding-left:1.4rem}
+.open{font-weight:700}.note{background:#eaf2fb;border-left:4px solid #3a72a9;padding:.75rem 1rem;margin:1rem 0}.note p:first-child{margin-top:0}.note p:last-child{margin-bottom:0}
+dl{margin:.65rem 0}dt{font-weight:750;margin-top:.65rem}dd{margin:0;color:var(--muted)}code{font-size:.92em;background:#eef2f7;padding:.1em .25em;border-radius:.25em;overflow-wrap:anywhere}
+pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5rem}pre code{background:none;padding:0;overflow-wrap:normal}footer{border-top:1px solid var(--line);padding:1rem 0 2rem}
+@media(max-width:720px){.layout{grid-template-columns:1fr;gap:1rem}nav{position:static}.hero{padding-bottom:2rem}}
+@media print{.hero{background:white;color:black;padding:0}.hero p,.brand{color:black}.button,nav,.open,footer{display:none}.layout{display:block;padding:0}.wrap{width:auto}article{padding:0;border:0}h2,h3,h4{break-after:avoid}}
+</style>
+</head><body><header class="hero"><div class="wrap">
+<a class="brand" href="./index.html">NIIMBOT Custom Label Studio</a>
+<h1>What's new</h1><p>Release history, improvements and bug fixes. The version and release date update automatically after a successful Studio publication.</p>
+<a class="button" href="./index.html">Open Label Studio</a> <a href="./guide.html" style="color:white;margin-left:1rem">User Guide</a>
+</div></header>
+<main class="wrap" style="padding:2rem 0">
+<p id="releaseStatus" role="status">Loading published release history…</p>
+<div id="releaseHistory"></div>
+<article><h2>Automatic release history</h2><p>New in the automatic versioning update:</p><ul><li>The Studio header shows the latest successful publication and its date.</li><li>What's New opens this dedicated changelog.</li><li>Each published version includes its changes and a GitHub history link.</li></ul></article>
+<article id="release-notes">
+<h2>Version 1.0.0</h2>
+<p><time datetime="2026-12-18">December 18, 2026 (UTC)</time></p><p>This is the first numbered Studio release. The version is visible at the top of the app so you can identify which release you are using when reporting a problem.</p>
+<h3>Changes and improvements</h3>
+<ul>
+<li>Printer &amp; Setup displays the connected printer’s reported firmware over Bluetooth and supported USB connections.</li>
+<li>Layer groups support editing, adding and removing members, duplication, stacking, rotation and alignment.</li>
+<li>Manual snap boxes and preview zoom make it easier to align custom layers with imported artwork.</li>
+<li>Multi-color printing supports imported ribbon layers, color previews, alignment adjustments and guided passes.</li>
+<li>Editable project exports, recent projects, templates, Vial Calc and batch printing support reusable label workflows.</li>
+</ul>
+<h3>Bug fixes incorporated in this release</h3>
+<ul>
+<li>Imported artwork remains available when moving between Import Label and Custom Label.</li>
+<li>Imported projects correct their layer orientation when changing between landscape and portrait.</li>
+<li>Protocol layouts support fractional counts and both syringe units and pen clicks.</li>
+</ul>
+
+</article>
+
+<p><a href="https://github.com/Tmags-ai/niimbot-custom-label-studio/commits/main/">View complete change history on GitHub</a></p>
+</main><footer><div class="wrap"><a href="./index.html">Back to Studio</a> · <a href="./guide.html">User Guide</a></div></footer>
+<script src="./release-history.js" defer></script></body></html>
