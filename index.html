@@ -459,6 +459,8 @@ function customPrintSource(mono,color){
  }finally{monoPrintMode=previousMono;ribbonRenderPass=previousPass;render();}
 }
 function validateCustomPrint(mono,color){
+ if(projectLoading)throw Error('Wait for the project artwork to finish loading.');
+ validateImageArtwork();
  if($('protocolMeasure').value==='clicks'&&studio.items.some(el=>el.vialField==='protocol'&&layerVisible(el)&&!el.text))
   throw Error('Check the click settings in Vial Calc before printing.');
  if(hasImportedRibbonComposition()){
@@ -967,7 +969,7 @@ let legacyImportBounds=null;
 const undoLayers=[],redoLayers=[];
 let historyField=null;
 function layerLabel(layer){
- return layer.type+' · '+(layer.name||layer.text||'object').slice(0,60);
+ return layer.type+' · '+(layer.name||layer.text||'object').slice(0,60)+(layer.type==='image'&&layer.imageLoadFailed?' (image unavailable)':'');
 }
 function layerSnapshot(vial=vialInputs()){
  return {items:studio.items.map(layer=>({...layer})),selected:studio.selected,vial,size:studioLastCanvasSize};
@@ -1242,6 +1244,8 @@ function previewStockUnderMonoInk(){
  ctx.fillStyle=ribbonPreviewPaper('#fff');ctx.fillRect(0,0,c.width,c.height);ctx.restore();
 }
 function cleanPrintSource(){
+ if(projectLoading)throw Error('Wait for the project artwork to finish loading.');
+ validateImageArtwork();
  const previous=stockPreviewSuppressed;
  try{stockPreviewSuppressed=true;render();return c.toDataURL('image/png');}
  finally{stockPreviewSuppressed=previous;render();}
@@ -1300,6 +1304,15 @@ function setupImportRibbonSlots(){
 }
 setupImportRibbonSlots();
 function ribbonFor(el){return Object.hasOwn(ribbonColors,el.ribbon)?el.ribbon:'black';}
+function drawableImage(image){
+ if(!image)return false;
+ if('naturalWidth' in image)return image.complete&&image.naturalWidth>0&&image.naturalHeight>0;
+ return Number(image.width)>0&&Number(image.height)>0;
+}
+function validateImageArtwork(){
+ const missing=studio.items.filter(layer=>layer.type==='image'&&layerVisible(layer)&&!drawableImage(layer.img));
+ if(missing.length)throw Error('Image artwork unavailable: '+missing.map(layer=>layer.name||'Unnamed image').join(', ')+'. Replace, hide or delete the missing artwork before printing.');
+}
 function ribbonImage(img,w,h,color,lightInk=false){const t=document.createElement('canvas');t.width=Math.max(1,Math.round(w));t.height=Math.max(1,Math.round(h));const g=t.getContext('2d');g.drawImage(img,0,0,t.width,t.height);const pixels=g.getImageData(0,0,t.width,t.height);const hex=ribbonColors[color]||'#151515',rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));for(let j=0;j<pixels.data.length;j+=4){const d=pixels.data;const luminance=(d[j]*.2126+d[j+1]*.7152+d[j+2]*.0722)/255;const darkness=lightInk?luminance:1-luminance;d[j]=rgb[0];d[j+1]=rgb[1];d[j+2]=rgb[2];d[j+3]=Math.round(d[j+3]*darkness);}g.putImageData(pixels,0,0);return t;}
 const oldRender=render;
 const baseRender=oldRender;
@@ -1375,8 +1388,8 @@ function drawStudioLayers(mono,pass,filter,paper='#fff'){
     if(fill!=='none'){ctx.fillStyle=mono?(fill==='white'?'#ffffff':'#000000'):displayInk;ctx.fill();}
     ctx.stroke();
   }
-  if(el.type==='image'&&el.img)ctx.drawImage(ribbonImage(el.img,w,h,mono?(displayInk==='#ffffff'?'white':'black'):(pass?'black':ribbon),!!el.lightInk!==!!el.invert),left,top,w,h);
-  if(el.type==='qr'&&el.qrimg)ctx.drawImage(ribbonImage(el.qrimg,w,h,mono?(displayInk==='#ffffff'?'white':'black'):(pass?'black':ribbon),!!el.invert),left,top,w,h);
+  if(el.type==='image'&&drawableImage(el.img))ctx.drawImage(ribbonImage(el.img,w,h,mono?(displayInk==='#ffffff'?'white':'black'):(pass?'black':ribbon),!!el.lightInk!==!!el.invert),left,top,w,h);
+  if(el.type==='qr'&&drawableImage(el.qrimg))ctx.drawImage(ribbonImage(el.qrimg,w,h,mono?(displayInk==='#ffffff'?'white':'black'):(pass?'black':ribbon),!!el.invert),left,top,w,h);
   ctx.restore();
  }
  if(hasCutout){
@@ -1385,6 +1398,8 @@ function drawStudioLayers(mono,pass,filter,paper='#fff'){
  }
 }
 function importedRibbonPrintSource(color){
+ if(projectLoading)throw Error('Wait for the project artwork to finish loading.');
+ validateImageArtwork();
  try{
   renderImportedComposition(color);
   return c.toDataURL('image/png');
@@ -2438,7 +2453,7 @@ function serializeProjectImage(image){
  const data=canvas.toDataURL('image/png');serializedImageCache.set(image,data);return data;
 }
 function editableProject(){
- const project={version:1,orientation:$('labelOrientation').value,labelPreset:$('labelSizePreset').value,width:$('width').value,height:$('height').value,customFonts:Object.fromEntries(customFonts),vialCalc:vialInputs(),items:studio.items.map(({img,qrimg,...rest})=>rest),rotation:$('rotation').value,fit:$('fit').value,customPrintMode:$('customPrintMode').value,importPrintMode:$('importPrintMode').value,labelStockColor:$('labelStockColor').value,labelStockEnabled:$('labelStockEnabled').checked,labelStockPreset:$('labelStockPreset').value,stockGradientStart:$('stockGradientStart').value,stockGradientEnd:$('stockGradientEnd').value,stockGradientDirection:$('stockGradientDirection').value,backgroundBounds:backgroundBounds?{...backgroundBounds}:null};
+ const project={version:1,orientation:$('labelOrientation').value,labelPreset:$('labelSizePreset').value,width:$('width').value,height:$('height').value,customFonts:Object.fromEntries(customFonts),vialCalc:vialInputs(),items:studio.items.map(({img,qrimg,imageLoadFailed,...rest})=>rest),rotation:$('rotation').value,fit:$('fit').value,customPrintMode:$('customPrintMode').value,importPrintMode:$('importPrintMode').value,labelStockColor:$('labelStockColor').value,labelStockEnabled:$('labelStockEnabled').checked,labelStockPreset:$('labelStockPreset').value,stockGradientStart:$('stockGradientStart').value,stockGradientEnd:$('stockGradientEnd').value,stockGradientDirection:$('stockGradientDirection').value,backgroundBounds:backgroundBounds?{...backgroundBounds}:null};
  if(finished)project.backgroundImage=serializeProjectImage(finished);
  if(importRibbonLayers.size)project.importRibbons=Object.fromEntries([...importRibbonLayers].map(([color,{image,name}])=>[color,{name,src:serializeProjectImage(image)}]));
  return project;
@@ -2582,6 +2597,33 @@ $('projectfile').onchange=async e=>{
  const file=e.target.files?.[0];if(!file)return;
  try{await importEditableProject(file);}finally{e.target.value='';}
 };
+async function decodeProjectLayerImage(layer){
+ if(layer.type!=='image')return true;
+ if(typeof layer.src!=='string'||!layer.src.trim()) {layer.imageLoadFailed=true;return false;}
+ const image=new Image();
+ try{
+  image.src=layer.src;
+  await image.decode();
+  if(!drawableImage(image))throw Error('Image has no decoded pixels');
+  layer.img=image;
+  if(!layer.aspect)layer.aspect=image.naturalWidth/image.naturalHeight;
+  return true;
+ }catch{
+  delete layer.img;layer.imageLoadFailed=true;return false;
+ }
+}
+const publishedAraTemplateUrl='./template-files/ara-290-peptide-landscape.json';
+async function readPublishedAraTemplate(){
+ const response=await fetch(publishedAraTemplateUrl,{cache:'no-store'});
+ if(!response.ok)throw Error('The updated ARA-290 template could not load. Please try again.');
+ const project=await response.json();
+ if(!Array.isArray(project.items)||!project.items.length)throw Error('The published ARA-290 template is invalid.');
+ return project;
+}
+function olderAraGalleryProject(template){
+ return template?.name==='08-ara-290-peptide-landscape.json'&&Array.isArray(template.project?.items)&&
+  template.project.items.some(layer=>layer.type==='image'&&(!layer.src||/^data:image\/[^,]+,\s*$/i.test(layer.src)));
+}
 async function importEditableProject(file,remember=true){
  if(projectLoading||batch.running)return;
  projectLoading=true;
@@ -2600,12 +2642,16 @@ async function importEditableProject(file,remember=true){
   const idMap=new Map();
   const validItems=data.items.map((el,i)=>{
    if(!el||typeof el!=='object'||Array.isArray(el))throw Error('Invalid layer at position '+(i+1));
-   const layer={...el,id:Date.now()+i+Math.random()};
+   const {img,qrimg,imageLoadFailed,...savedLayer}=el;
+   const layer={...savedLayer,id:Date.now()+i+Math.random()};
    idMap.set(String(el.id),String(layer.id));
    if(layer.type==='text')layer.align=textAlignment(layer.align);
    return layer;
   });
   for(const layer of validItems)if(layer.snapTarget&&idMap.has(String(layer.snapTarget)))layer.snapTarget=idMap.get(String(layer.snapTarget));
+  // Decode every image before exposing the project to preview rendering.
+  const decoded=await Promise.all(validItems.map(decodeProjectLayerImage));
+  const imageWarnings=validItems.filter((layer,index)=>!decoded[index]);
   // Font-loading failures should not prevent a valid label from importing.
   let fontWarnings=0;
   if(data.customFonts&&typeof data.customFonts==='object'){
@@ -2655,20 +2701,13 @@ async function importEditableProject(file,remember=true){
   if(typeof data.backgroundImage==='string'&&data.backgroundImage.startsWith('data:image/')){
    const background=new Image();background.src=data.backgroundImage;await background.decode();finished=background;
   }else finished=null;
-  const artworkLoads=[];
-  for(const el of studio.items){
-   if(el.type==='image'&&el.src){
-    const im=new Image();el.img=im;
-    im.onload=()=>{if(!el.aspect)el.aspect=im.naturalWidth/im.naturalHeight;render();};
-    im.onerror=()=>console.warn('Unable to load project image');
-    im.src=el.src;artworkLoads.push(im.decode().catch(()=>{}));
-   }
-   if(el.type==='qr')artworkLoads.push(makeQR(el));
-  }
-  await Promise.allSettled(artworkLoads);
+  await Promise.allSettled(studio.items.filter(el=>el.type==='qr').map(makeQR));
   studio.selected=null;selection();render();
   projectName=file.name;
-  status('Imported '+studio.items.length+' editable layers from '+file.name+(fontWarnings?' ('+fontWarnings+' custom fonts could not load)':'')+'.');
+  const message='Imported '+studio.items.length+' editable layers from '+file.name+(fontWarnings?' ('+fontWarnings+' custom fonts could not load)':'')+'.';
+  const warning=imageWarnings.length?' Missing artwork: '+imageWarnings.map(layer=>layer.name||'Unnamed image').join(', ')+'. Replace, hide or delete those layers before printing.':'';
+  status(message+warning);
+  if(warning)alert(message+warning);
   if(remember)rememberProject(projectName,editableProject()).catch(()=>{});
   return true;
  }catch(err){
@@ -3078,17 +3117,30 @@ $('themeToggle').onclick=()=>{lightTheme=!lightTheme;applyStudioTheme();try{loca
  try{
   const localTemplate=new URLSearchParams(location.search).get('localTemplate');
   const pending=sessionStorage.getItem('niimbot-open-template');
-  if(localTemplate){const row=await projectStore('readonly',store=>store.get(localTemplate));if(!row||!row.key.startsWith('template:'))throw Error('Saved template not found.');await loadStoredProject(row);history.replaceState(null,'',location.pathname+'?tab=studio');}
+  const publishedTemplate=new URLSearchParams(location.search).get('template');
+  if(publishedTemplate==='ara-290'){
+   sessionStorage.removeItem('niimbot-open-template');
+   const project=await readPublishedAraTemplate();
+   const loaded=await importEditableProject(new File([JSON.stringify(project)],'08-ara-290-peptide-landscape.json',{type:'application/json'}));
+   if(loaded){document.querySelector('[data-open-tab="studio"]').click();history.replaceState(null,'',location.pathname+'?tab=studio');}
+  }
+  else if(localTemplate){const row=await projectStore('readonly',store=>store.get(localTemplate));if(!row||!row.key.startsWith('template:'))throw Error('Saved template not found.');await loadStoredProject(row);history.replaceState(null,'',location.pathname+'?tab=studio');}
   else if(pending){
    sessionStorage.removeItem('niimbot-open-template');
-   const template=JSON.parse(pending);await importEditableProject(new File([JSON.stringify(template.project)],template.name,{type:'application/json'}));
+   const template=JSON.parse(pending);
+   // Repair stale copies of this built-in template handed off by cached gallery pages.
+   if(olderAraGalleryProject(template)){
+    try{template.project=await readPublishedAraTemplate();}
+    catch(error){console.warn('Updated ARA-290 template unavailable:',error);}
+   }
+   await importEditableProject(new File([JSON.stringify(template.project)],template.name,{type:'application/json'}));
    document.querySelector('[data-open-tab="studio"]').click();
   }else{
    const row=await projectStore('readonly',store=>store.get('draft'));
    if(row)await loadStoredProject(row,false);
   }
   await refreshRecentProjects();
- }catch(err){$('autosaveStatus').textContent='Project recovery unavailable: '+err.message;}
+ }catch(err){$('autosaveStatus').textContent='Project recovery unavailable: '+err.message;status('Project recovery unavailable: '+err.message);if(new URLSearchParams(location.search).get('template')==='ara-290')alert(err.message);}
  setInterval(()=>{void autosaveDraft();},1500);
  window.addEventListener('pagehide',()=>{void autosaveDraft();});
 })();
