@@ -2134,6 +2134,29 @@ function connectCompoundTitle(layer){
  else delete layer.vialStyle;
  return title;
 }
+const solidBlackStockTile='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAANSURBVBhXY2BgYPgPAAEEAQBwIGULAAAAAElFTkSuQmCC';
+function repairBuiltInArtworkCutouts(items,filename){
+ const name=String(filename||'').toLowerCase();
+ if(!builtInCompoundTemplateNames.has(name))return;
+ // The original snowflake PNGs contained both black ink and light artwork.
+ // Separate those colors into a solid ink tile and a light-pixel cutout.
+ if(name==='01-weekly-tracker-portrait.json'||name==='04-pen-information-portrait.json'){
+  const index=items.findIndex(layer=>layer.type==='image'&&layer.name==='Refrigeration icon'&&layer.cutout===undefined&&layer.ribbon==='black'&&layer.src);
+  if(index>=0){
+   const icon=items[index];
+   items.splice(index,0,{...icon,id:Date.now()+Math.random(),name:'Refrigeration icon background',src:solidBlackStockTile,ribbon:'black',color:'black',lightInk:false,invert:false,cutout:false});
+   Object.assign(icon,{ribbon:'white',color:'white',lightInk:true,invert:false,cutout:true});
+  }
+ }
+ for(const layer of items){
+  if(layer.type==='text'||layer.cutout!==undefined||(layer.ribbon!=='white'&&layer.color!=='white'))continue;
+  if((name==='04-pen-information-portrait.json'&&layer.name==='Header underline')||
+    (name==='13-pen-label-main-portrait.json'&&(layer.type==='image'||layer.type==='line'))){
+   layer.cutout=true;
+   if(layer.type==='box')layer.fill='white';
+  }
+ }
+}
 function restoreCompoundLink(items,savedVial,filename){
  let layer=items.find(item=>item.type==='text'&&item.vialField==='compoundName');
  if(!layer){
@@ -2747,6 +2770,7 @@ async function importEditableProject(file,remember=true){
   });
   for(const layer of validItems)if(layer.snapTarget&&idMap.has(String(layer.snapTarget)))layer.snapTarget=idMap.get(String(layer.snapTarget));
   // Decode every image before exposing the project to preview rendering.
+  repairBuiltInArtworkCutouts(validItems,file.name);
   const decoded=await Promise.all(validItems.map(decodeProjectLayerImage));
   const imageWarnings=validItems.filter((layer,index)=>!decoded[index]);
   // Font-loading failures should not prevent a valid label from importing.
