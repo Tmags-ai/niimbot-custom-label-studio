@@ -33,6 +33,7 @@ pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5
 <div class="wrap layout">
 <nav aria-label="Guide sections">
 <strong>On this page</strong>
+<a href="#release-notes">What’s new — v1.0.0</a>
 <a href="#printer-setup">Printer &amp; Setup</a>
 <a href="#custom-label">Custom Label</a>
 <a href="#preview-zoom" style="padding-left:1rem">Preview zoom</a>
@@ -45,6 +46,25 @@ pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5
 <a href="#label-templates">Label Templates</a>
 </nav>
 <main>
+<article id="release-notes">
+<h2>What’s new — Studio v1.0.0</h2>
+<p>This is the first numbered Studio release. The version is visible at the top of the app so you can identify which release you are using when reporting a problem.</p>
+<h3>Changes and improvements</h3>
+<ul>
+<li>Printer &amp; Setup displays the connected printer’s reported firmware over Bluetooth and supported USB connections.</li>
+<li>Layer groups support editing, adding and removing members, duplication, stacking, rotation and alignment.</li>
+<li>Manual snap boxes and preview zoom make it easier to align custom layers with imported artwork.</li>
+<li>Multi-color printing supports imported ribbon layers, color previews, alignment adjustments and guided passes.</li>
+<li>Editable project exports, recent projects, templates, Vial Calc and batch printing support reusable label workflows.</li>
+</ul>
+<h3>Bug fixes incorporated in this release</h3>
+<ul>
+<li>Imported artwork remains available when moving between Import Label and Custom Label.</li>
+<li>Imported projects correct their layer orientation when changing between landscape and portrait.</li>
+<li>Protocol layouts support fractional counts and both syringe units and pen clicks.</li>
+</ul>
+<p>Future releases will add their changes and bug fixes here.</p>
+</article>
 <article id="printer-setup">
 <h2>Printer &amp; Setup</h2>
 <a class="open" href="./index.html?tab=setup">Open Printer &amp; Setup</a>
@@ -55,6 +75,9 @@ pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5
 <li><strong>USB for the M2-H:</strong> Plug in a USB data cable, click <strong>Connect USB (M2-H)</strong>, and choose the printer’s serial port. Confirm the USB indicator says connected. If no port appears, try a different data cable or port and close other apps that may be using the connection. Use <strong>Disconnect USB</strong> to release it.</li>
 <li>Check the connection status and detected model before printing. <strong>Experimental printer test mode</strong> allows one label per job on an unverified printer. Batch and multi-ribbon printing require a verified printer profile.</li>
 </ol>
+<h3>Check printer firmware</h3>
+<p>After connecting, look for <strong>Printer firmware</strong> below the detected printer information. Bluetooth reads the printer’s software version automatically. USB displays the software version returned during its connection handshake. Some models encode the version differently, so two possible readings and the raw code may appear. Compare those with the version shown in the official NIIMBOT app. If the printer does not provide a usable response, Studio displays <strong>Unavailable</strong>. Disconnect and reconnect to read the version again.</p>
+<p>When asking for help, include your printer model, firmware reading and Studio version from the header.</p>
 <h3>Read diagnostics</h3>
 <dl>
 <dt>Read RFID status</dt><dd>Reads the connected Bluetooth printer’s consumable response when supported. Depending on firmware, it can show fields such as used paper, capacity, and print limit. Compare readings before and after a single test print. The app may report a field as unavailable or its meaning as unverified.</dd>
