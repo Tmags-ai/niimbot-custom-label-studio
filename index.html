@@ -619,6 +619,22 @@ function selectGroup(members){
  studio.selected=(members.find(layerVisible)||members[0]).id;
  selection();
 }
+function removeGroupMetadata(layer){
+ delete layer.groupId;delete layer.groupName;delete layer.groupColor;delete layer.groupCollapsed;
+}
+function updateGroupMembership(group,mode,layers){
+ const candidates=layers.filter(layer=>mode==='add'?layer.groupId!==group.groupId:layer.groupId===group.groupId);
+ if(!candidates.length){status(mode==='add'?'Check at least one layer outside this group.':'Check at least one member of this group.');return;}
+ const groupName=group.groupName;
+ recordLayerEdit();
+ for(const layer of candidates){
+  if(mode==='add')Object.assign(layer,{groupId:group.groupId,groupName:group.groupName,groupColor:group.groupColor,groupCollapsed:group.groupCollapsed});
+  else removeGroupMetadata(layer);
+  checkedLayers.delete(layer.id);
+ }
+ selection();
+ status((mode==='add'?'Added ':'Removed ')+candidates.length+(candidates.length===1?' layer ':' layers ')+(mode==='add'?'to ':'from ')+groupName+'.');
+}
 function makeGroupHeader(members,selected){
  const group=members[0],header=document.createElement('div');
  header.className='layer-group-header'+(selected?' group-selected':'');
@@ -653,7 +669,14 @@ function makeGroupHeader(members,selected){
   });
   header.replaceChildren(collapse,input,save,cancel);input.focus();input.select();
  };
- header.append(collapse,select,rename);
+ const addChecked=document.createElement('button');addChecked.type='button';addChecked.textContent='Add checked';
+ addChecked.setAttribute('aria-label','Add checked layers to '+group.groupName);
+ addChecked.title='Add checked layers, including layers from another group';
+ addChecked.onclick=()=>updateGroupMembership(group,'add',studio.items.filter(layer=>checkedLayers.has(layer.id)));
+ const removeChecked=document.createElement('button');removeChecked.type='button';removeChecked.textContent='Remove checked';
+ removeChecked.setAttribute('aria-label','Remove checked layers from '+group.groupName);
+ removeChecked.onclick=()=>updateGroupMembership(group,'remove',studio.items.filter(layer=>checkedLayers.has(layer.id)));
+ header.append(collapse,select,rename,addChecked,removeChecked);
  return header;
 }
 function selectedGroup(layer){
@@ -691,7 +714,7 @@ $('groupLayers').onclick=()=>{
 $('ungroupLayers').onclick=()=>{
  const layer=studio.items.find(item=>item.id===studio.selected);
  if(!layer?.groupId)return;
- recordLayerEdit();for(const item of selectedGroup(layer)){delete item.groupId;delete item.groupName;delete item.groupColor;delete item.groupCollapsed;}selection();
+ recordLayerEdit();for(const item of selectedGroup(layer))removeGroupMetadata(item);selection();
 };
 let legacyImportBounds=null;
 const undoLayers=[],redoLayers=[];
@@ -1001,7 +1024,11 @@ if(['qr','square','circle'].includes(el.type)){const d=dims();el.h=el.w*d.w_px/d
  for(const [icon,key,label] of [[el.hidden?'○':'👁','hidden','Visibility'],[el.locked?'🔒':'🔓','locked','Position lock']]){
   const toggle=document.createElement('button');toggle.type='button';toggle.textContent=icon;toggle.title=label;toggle.setAttribute('aria-label',label+' for '+layerLabel(el));toggle.setAttribute('aria-pressed',String(key==='hidden'?!el.hidden:!!el[key]));toggle.onclick=()=>{recordLayerEdit();el[key]=!el[key];selection();};div.append(toggle);
  }
- if(el.groupId){const badge=document.createElement('small');badge.className='layer-group-badge';badge.textContent=el.groupName;badge.title=el.groupName;div.append(badge);}
+ if(el.groupId){
+  const badge=document.createElement('small');badge.className='layer-group-badge';badge.textContent=el.groupName;badge.title=el.groupName;div.append(badge);
+  const detach=document.createElement('button');detach.type='button';detach.textContent='↗';detach.title='Remove from group';detach.setAttribute('aria-label','Remove '+layerLabel(el)+' from '+el.groupName);
+  detach.onclick=()=>updateGroupMembership(groups.get(el.groupId)[0],'remove',[el]);div.append(detach);
+ }
  for(const [txt,dir] of [['↑',1],['↓',-1]]){let b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-label',dir===1?'Move layer up':'Move layer down');b.onclick=()=>{let i=studio.items.indexOf(el),j=i+dir;if(j>=0&&j<studio.items.length){recordLayerEdit();[studio.items[i],studio.items[j]]=[studio.items[j],studio.items[i]];selection();render();}};div.append(b)}$('layers').append(div)});render();}
 $('aspectlock').addEventListener('change',()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();el.aspectLocked=$('aspectlock').checked;}});
 for(const [id,key] of [['snapCenterX','snapCenterX'],['snapCenterY','snapCenterY']])$(id).addEventListener('change',()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();el[key]=$(id).checked;}});
