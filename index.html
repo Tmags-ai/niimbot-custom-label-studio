@@ -1035,7 +1035,7 @@ render=function(){
 function selection(){preserveLayerDimensions();syncQrDimensions();const el=studio.items.find(e=>e.id===studio.selected);$('props').style.display=el?'block':'none';if(el){
  for(const id of ['px','py','pw','ph','protate','centerItemX','centerItemY','centerItemBoth','resetSelectedSize','fitSelectedContent'])$(id).disabled=layerPositionLocked(el);
  $('delete').disabled=!!el.locked;
-if(['qr','square','circle'].includes(el.type)){const d=dims();el.h=el.w*d.w_px/d.h_px;}$('aspectlock').checked=['qr','square','circle'].includes(el.type)?true:el.aspectLocked!==false;$('aspectlock').disabled=['qr','square','circle'].includes(el.type);$('pribbon').value=ribbonFor(el);$('layerName').value=el.name||'';$('proptext').value=el.text||'';$('proptext').readOnly=isVialLayer(el);$('textAlignmentControl').hidden=el.type!=='text';$('textWrapControl').hidden=el.type!=='text';$('pwrap').checked=el.wrap!==false;$('palign').value=textAlignment(el.align);for(const [id,key] of [['px','x'],['py','y'],['pw','w'],['ph','h'],['psize','size'],['protate','rotate'],['pradius','radius']])$(id).value=el[key]??0;$('pfont').value=el.font||'Arial';$('pbold').checked=!!el.bold;$('psnap').checked=layerSnapEnabled(el);$('snapCenterX').checked=el.snapCenterX!==false;$('snapCenterY').checked=el.snapCenterY!==false;$('snaptarget').innerHTML='<option value="all">Nearest layer (automatic)</option><option value="manual">Manual snap box</option>';studio.items.filter(x=>x.id!==el.id).forEach(x=>{const option=document.createElement('option');option.value=String(x.id);option.textContent=layerLabel(x);$('snaptarget').append(option)});$('snaptarget').value=layerSnapTarget(el);$('pcolor').value=el.color||'black';$('pfill').value=el.fill||'none';$('pstroke').value=el.strokeStyle||'solid';$('pimageWhite').checked=!!el.lightInk;$('pimageWhite').disabled=el.type!=='image';$('pstroke').disabled=el.type!=='line'&&!outlinedShapes.includes(el.type);$('pstrokeWidth').disabled=$('pstroke').disabled;$('pstrokeWidth').value=strokeWidthMm(el.strokeWidthMm)??'';$('pcutout').checked=!!el.cutout;$('pribbon').disabled=!!el.cutout;$('pinvert').checked=!!el.invert;$('protate').value=el.rotate||0;$('pradius').value=el.radius||0;$('pradius').disabled=!['box','square','triangle','hexagon'].includes(el.type);}updateVialLayerLinks();$('layersEmpty').hidden=studio.items.length>0;$('layers').innerHTML='';
+if(['qr','square','circle'].includes(el.type)){const d=dims();el.h=el.w*d.w_px/d.h_px;}$('aspectlock').checked=['qr','square','circle'].includes(el.type)?true:el.aspectLocked!==false;$('aspectlock').disabled=['qr','square','circle'].includes(el.type);$('pribbon').value=ribbonFor(el);$('layerName').value=el.name||'';$('proptext').value=el.text||'';$('proptext').readOnly=isVialLayer(el);$('textAlignmentControl').hidden=el.type!=='text';$('textWrapControl').hidden=el.type!=='text';$('pwrap').checked=el.wrap!==false;$('palign').value=textAlignment(el.align);for(const [id,key] of [['px','x'],['py','y'],['pw','w'],['ph','h'],['psize','size'],['protate','rotate'],['pradius','radius']])$(id).value=el[key]??0;$('pfont').value=el.font||'Arial';$('pbold').checked=!!el.bold;$('psnap').checked=layerSnapEnabled(el);$('snapCenterX').checked=el.snapCenterX!==false;$('snapCenterY').checked=el.snapCenterY!==false;$('snaptarget').innerHTML='<option value="all">Nearest layer (automatic)</option><option value="manual">Manual snap box</option>';studio.items.filter(x=>x.id!==el.id&&(!el.groupId||x.groupId!==el.groupId)).forEach(x=>{const option=document.createElement('option');option.value=String(x.id);option.textContent=x.groupId?x.groupName+' · '+layerLabel(x):layerLabel(x);$('snaptarget').append(option)});$('snaptarget').value=layerSnapTarget(el);$('pcolor').value=el.color||'black';$('pfill').value=el.fill||'none';$('pstroke').value=el.strokeStyle||'solid';$('pimageWhite').checked=!!el.lightInk;$('pimageWhite').disabled=el.type!=='image';$('pstroke').disabled=el.type!=='line'&&!outlinedShapes.includes(el.type);$('pstrokeWidth').disabled=$('pstroke').disabled;$('pstrokeWidth').value=strokeWidthMm(el.strokeWidthMm)??'';$('pcutout').checked=!!el.cutout;$('pribbon').disabled=!!el.cutout;$('pinvert').checked=!!el.invert;$('protate').value=el.rotate||0;$('pradius').value=el.radius||0;$('pradius').disabled=!['box','square','triangle','hexagon'].includes(el.type);}updateVialLayerLinks();$('layersEmpty').hidden=studio.items.length>0;$('layers').innerHTML='';
  const groups=initializeGroupMetadata(),shownHeaders=new Set();
  const selectedGroupId=studio.items.find(item=>item.id===studio.selected)?.groupId;
  studio.items.slice().reverse().forEach(el=>{
@@ -1057,7 +1057,7 @@ if(['qr','square','circle'].includes(el.type)){const d=dims();el.h=el.w*d.w_px/d
  }
  for(const [txt,dir] of [['↑',1],['↓',-1]]){let b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-label',dir===1?'Move layer up':'Move layer down');b.onclick=()=>{let i=studio.items.indexOf(el),j=i+dir;if(j>=0&&j<studio.items.length){recordLayerEdit();[studio.items[i],studio.items[j]]=[studio.items[j],studio.items[i]];selection();render();}};div.append(b)}$('layers').append(div)});render();}
 $('aspectlock').addEventListener('change',()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();el.aspectLocked=$('aspectlock').checked;}});
-for(const [id,key] of [['snapCenterX','snapCenterX'],['snapCenterY','snapCenterY']])$(id).addEventListener('change',()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();el[key]=$(id).checked;}});
+for(const [id,key] of [['snapCenterX','snapCenterX'],['snapCenterY','snapCenterY']])$(id).addEventListener('change',()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();for(const member of selectedGroup(el))member[key]=$(id).checked;}});
 function textAlignment(value){
  return ['left','center','right','justify'].includes(value)?value:'left';
 }
@@ -1224,19 +1224,25 @@ function layerSnapTarget(el){
 function layerSnapEnabled(el){
  return el.snap??(layerSnapTarget(el)==='manual');
 }
-function snapDraggedLayer(el){
+function groupOrLayerCenter(layer,bounds=null){
+ const members=selectedGroup(layer);
+ if(members.length<2)return visibleContentCenter(layer);
+ const box=bounds||groupBounds(members);
+ return {x:box.x+box.w/2,y:box.y+box.h/2};
+}
+function snapDraggedLayer(el,selected=el,group=null){
  const threshold=2.5;
  snapGuides={};
- const visible=visibleContentCenter(el);
+ const visible=group?groupOrLayerCenter(selected,el):visibleContentCenter(el);
  let target=null,bestDistance=Infinity;
- if(layerSnapEnabled(el)){
-  const targetId=layerSnapTarget(el);
+ if(layerSnapEnabled(selected)){
+  const targetId=layerSnapTarget(selected);
   if(targetId==='manual'&&manualSnapBox&&snapArtworkAvailable()){
    target={x:manualSnapBox.x+manualSnapBox.w/2,y:manualSnapBox.y+manualSnapBox.h/2};
   }
   for(const candidate of targetId==='manual'?[]:studio.items){
-   if(candidate===el||!layerVisible(candidate)||(targetId!=='all'&&String(candidate.id)!==targetId))continue;
-   const center=visibleContentCenter(candidate);
+   if(candidate===selected||(selected.groupId&&candidate.groupId===selected.groupId)||!layerVisible(candidate)||(targetId!=='all'&&String(candidate.id)!==targetId))continue;
+   const center=groupOrLayerCenter(candidate);
    const dx=center.x-visible.x,dy=center.y-visible.y;
    if(Math.abs(dx)>threshold&&Math.abs(dy)>threshold)continue;
    const distance=Math.hypot(dx,dy);
@@ -1246,15 +1252,17 @@ function snapDraggedLayer(el){
  for(const [axis,setting] of [['x','snapCenterX'],['y','snapCenterY']]){
   const delta=target?target[axis]-visible[axis]:Infinity;
   if(Math.abs(delta)<=threshold){el[axis]+=delta;snapGuides[axis]=target[axis];}
-  else if(el[setting]!==false&&Math.abs(50-visible[axis])<=threshold){el[axis]+=50-visible[axis];snapGuides[axis]=50;}
+  else if(selected[setting]!==false&&Math.abs(50-visible[axis])<=threshold){el[axis]+=50-visible[axis];snapGuides[axis]=50;}
  }
 }
 function centerSelected(axis){
  const el=studio.items.find(x=>x.id===studio.selected);if(!el||layerPositionLocked(el))return;
  recordLayerEdit();
- const visible=visibleContentCenter(el);
- if(axis!=='y')el.x+=50-visible.x;
- if(axis!=='x')el.y+=50-visible.y;
+ const visible=groupOrLayerCenter(el);
+ for(const member of selectedGroup(el)){
+  if(axis!=='y')member.x+=50-visible.x;
+  if(axis!=='x')member.y+=50-visible.y;
+ }
  selection();status('Centered visible artwork on the label.');
 }
 $('centerItemX').onclick=()=>centerSelected('x');
@@ -1283,7 +1291,7 @@ $('elementfile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let dat
  add('image',{src:data,img:im,w,h,x:(100-w)/2,y:(100-h)/2,aspect:im.naturalWidth/im.naturalHeight,lightInk,ribbon:lightInk?'white':'black'});
  if(lightInk)status('Detected white/light artwork. Assigned White ribbon and preserved transparent background. Change ribbon color in layer properties if needed.');};im.src=data;e.target.value='';};
 for(const [id,key] of [['px','x'],['py','y'],['pw','w'],['ph','h'],['psize','size'],['protate','rotate'],['pradius','radius'],['pfont','font'],['pbold','bold'],['proptext','text']])$(id).addEventListener('input',()=>{let el=studio.items.find(e=>e.id===studio.selected);if(!el||(key==='text'&&isVialLayer(el))||(['x','y','w','h','rotate'].includes(key)&&layerPositionLocked(el)))return;const textResize=el.type==='text'&&['w','h'].includes(key);if(textResize&&!(Number($(id).value)>0&&Number.isFinite(Number($(id).value))))return;const previous=textResize?{...el}:null;recordLayerEdit(id);el[key]=id==='pbold'?$(id).checked:['font','text'].includes(key)?$(id).value:Number($(id).value);if(textResize&&!$('aspectlock').checked)resizeTextAxis(el,previous,key);if(['qr','square','circle'].includes(el.type)&&['w','h'].includes(key)){const d=dims(),ratio=d.w_px/d.h_px;if(key==='w'){el.h=el.w*ratio;$('ph').value=el.h.toFixed(2)}else{el.w=el.h/ratio;$('pw').value=el.w.toFixed(2)}}if(el.type==='image'&&$('aspectlock').checked&&['w','h'].includes(key)){const ratio=el.aspect||(el.img?el.img.naturalWidth/el.img.naturalHeight:1);const labelW=Number($('width').value)||50,labelH=Number($('height').value)||30;if(key==='w'){el.h=el.w/ratio*labelW/labelH;$('ph').value=el.h.toFixed(2)}else{el.w=el.h*ratio*labelH/labelW;$('pw').value=el.w.toFixed(2)}}if(key==='text'&&el.type==='qr')makeQR(el);render();});
-$('psnap').onchange=()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();el.snap=$('psnap').checked;}};$('snaptarget').onchange=()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();el.snapTarget=$('snaptarget').value;el.snap=true;$('psnap').checked=true;}};
+$('psnap').onchange=()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();for(const member of selectedGroup(el))member.snap=$('psnap').checked;}};$('snaptarget').onchange=()=>{const el=studio.items.find(x=>x.id===studio.selected);if(el){recordLayerEdit();for(const member of selectedGroup(el)){member.snapTarget=$('snaptarget').value;member.snap=true;}$('psnap').checked=true;}};
 $('duplicate').onclick=()=>{let el=studio.items.find(e=>e.id===studio.selected);if(el){const {vialField,groupId,groupName,groupColor,groupCollapsed,locked,...copy}=el;add(el.type,{...copy,id:Date.now()+Math.random(),x:el.x+5,y:el.y+5,snapTarget:'all'});}};
 $('layerName').addEventListener('input',()=>{
  const layer=studio.items.find(item=>item.id===studio.selected);
@@ -1495,7 +1503,7 @@ window.addEventListener('pointermove',e=>{
   }
  }else{
   el.x=p.x-d.x;el.y=p.y-d.y;
-  if(!d.background&&!d.group)snapDraggedLayer(el);
+  if(!d.background)snapDraggedLayer(el,selected,d.group);
  }
  if(d.group)applyGroupBounds(d.group,el);
  if(!d.background){for(const [id,key] of [['px','x'],['py','y'],['pw','w'],['ph','h']])$(id).value=Number((d.group?selected:el)[key]).toFixed(1);}
@@ -1508,7 +1516,7 @@ window.addEventListener('pointerup',e=>{
   if(box.w>0&&box.h>0){
    manualSnapBox=box;stopDrawingSnapBox();
    const selected=studio.items.find(item=>item.id===studio.selected);
-   if(selected){recordLayerEdit();selected.snapTarget='manual';selected.snap=true;}
+   if(selected){recordLayerEdit();for(const member of selectedGroup(selected)){member.snapTarget='manual';member.snap=true;}}
    selection();
    status('Snap box set. Drag a layer near its center to align, or choose Manual snap box under Align with layer.');
   }else snapBoxDrag=null;
