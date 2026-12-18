@@ -2389,7 +2389,8 @@ function updateVialLayerLinks(){
  const links=$('vialLinkedLayers');links.replaceChildren();
  const values=vialLayerValues(vialInputs());
  const added=field=>studio.items.some(layer=>isVialLayer(layer)&&layer.vialField===field);
- $('vialCompoundLayer').disabled=added('compoundName');
+ $('vialCompoundLayer').disabled=false;
+ $('vialCompoundLayer').textContent=added('compoundName')?'Select linked compound name layer':'Add compound name layer';
  $('vialExpiryLayer').disabled=!values.expiryDate||added('expiryDate');
  $('vialSummaryLayer').disabled=!values.vialSummary||added('vialSummary');
  $('vialSummaryPen').disabled=added('vialSummary');
@@ -2468,7 +2469,12 @@ $('resetVialCalc').onclick=()=>{
  if(batch.running||!confirm('Reset Vial Calc inputs and linked results?'))return;
  recordLayerEdit();restoreVialInputs({});selection();
 };
-$('vialCompoundLayer').onclick=()=>addVialLayers(['compoundName'],{name:'Compound name',size:16,bold:true,wrap:false});
+$('vialCompoundLayer').onclick=()=>{
+ if(batch.running)return;
+ const layer=studio.items.find(item=>isVialLayer(item)&&item.vialField==='compoundName');
+ if(layer){studio.selected=layer.id;selection();$('layerEditorTitle').focus();return;}
+ addVialLayers(['compoundName'],{name:'Compound name',size:16,bold:true,wrap:false});
+};
 $('vialExpiryLayer').onclick=()=>addVialLayers(['expiryDate'],{name:'Expiry date',size:9,wrap:false});
 $('vialSummaryLayer').onclick=()=>addVialLayers(['vialSummary'],{
  font:'Impact',size:12,wrap:false,vialStyle:$('vialSummaryPen').checked?'pen-summary':undefined
