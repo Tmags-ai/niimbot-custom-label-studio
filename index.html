@@ -642,6 +642,19 @@ function packGroupAtHighest(items,groupId){
  }
  return [...remaining.slice(0,insertion),...members,...remaining.slice(insertion)];
 }
+function swapStackBlocks(items,first,last){
+ return [...items.slice(0,first.first),...items.slice(last.first,last.last+1),...items.slice(first.first,first.last+1),...items.slice(last.last+1)];
+}
+function moveGroupStack(items,groupId,direction){
+ const member=items.find(item=>item.groupId===groupId);
+ if(!member)return items;
+ const arranged=groupStackRange(items,member)?items:packGroupAtHighest(items,groupId);
+ const source=groupStackRange(arranged,member);
+ const adjacent=direction>0?source.last+1:source.first-1;
+ if(adjacent<0||adjacent>=arranged.length)return items;
+ const target=groupStackRange(arranged,arranged[adjacent])||{first:adjacent,last:adjacent};
+ return direction>0?swapStackBlocks(arranged,source,target):swapStackBlocks(arranged,target,source);
+}
 function moveLayerStack(items,layer,direction){
  const index=items.indexOf(layer),adjacent=index+direction;
  if(index<0||adjacent<0||adjacent>=items.length)return items;
@@ -652,8 +665,7 @@ function moveLayerStack(items,layer,direction){
   [next[index],next[adjacent]]=[next[adjacent],next[index]];
   return next;
  }
- const first=direction>0?source:target,last=direction>0?target:source;
- return [...items.slice(0,first.first),...items.slice(last.first,last.last+1),...items.slice(first.first,first.last+1),...items.slice(last.last+1)];
+ return direction>0?swapStackBlocks(items,source,target):swapStackBlocks(items,target,source);
 }
 function arrangeGroupStack(groupId){
  const members=studio.items.filter(item=>item.groupId===groupId);
@@ -745,7 +757,20 @@ function makeGroupHeader(members,selected){
  rotate.setAttribute('aria-label','Rotate '+group.groupName+' 90 degrees');
  rotate.disabled=members.some(item=>item.locked);
  rotate.onclick=()=>rotateSelectedGroup(group.groupId,90);
- header.append(collapse,select,rename,addChecked,removeChecked,duplicate,rotate);
+ header.append(collapse,select);
+ for(const [symbol,direction] of [['↑',1],['↓',-1]]){
+  const move=document.createElement('button');move.type='button';move.textContent=symbol;
+  move.title=direction>0?'Move entire group up':'Move entire group down';
+  move.setAttribute('aria-label',move.title+' '+group.groupName);
+  move.disabled=moveGroupStack(studio.items,group.groupId,direction)===studio.items;
+  move.onclick=()=>{
+   const next=moveGroupStack(studio.items,group.groupId,direction);
+   if(next===studio.items)return;
+   recordLayerEdit();studio.items=next;selection();
+  };
+  header.append(move);
+ }
+ header.append(rename,addChecked,removeChecked,duplicate,rotate);
  if(!groupStackRange(studio.items,group)){
   const arrange=document.createElement('button');arrange.type='button';arrange.textContent='Arrange group';arrange.setAttribute('aria-label','Arrange '+group.groupName+' together in layer stack');arrange.onclick=()=>arrangeGroupStack(group.groupId);header.append(arrange);
  }
