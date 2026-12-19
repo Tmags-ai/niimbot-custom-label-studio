@@ -127,8 +127,16 @@ pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5
 <li>Drawing a box activates it for the selected layer. Layers without an existing snap preference use the box by default. To switch another layer to the box, select it and choose <strong>Manual snap box</strong> under <strong>Align with layer</strong>.</li>
 <li>Drag the layer near the box’s center. It snaps independently on each axis. Click <strong>Clear snap box</strong> to remove the guide or draw again to replace it.</li></ol>
 <p>The box is a temporary preview guide. It stays at its position on the label and does not print or export. Redraw it if you move the artwork.</p>
-<h3 id="preview-zoom">Zoom the live preview</h3>
-<p>Use <strong>+</strong> and <strong>−</strong> above the live preview to zoom from 25% to 300%. Zoom in to inspect small text or work on a portrait label. If part of the label extends beyond the preview, scroll inside it to reach that area. Check <strong>Large preview</strong> to automatically fit the entire label into the enlarged editing area in any Studio tab. The fit adapts to the available width and height, including portrait labels and smaller screens. In Custom Label, the layer list below the preview remains independently scrollable. Use <strong>+</strong> for optional close-up magnification and <strong>Fit</strong> to return to the full label. The zoom controls only change the on-screen view. Printed and exported artwork keeps its original size.</p>
+<h3 id="preview-zoom">Zoom and Large Preview</h3>
+<p>Use <strong>Large preview</strong> when editing a portrait or landscape label, especially on small labels with fine text or artwork.</p>
+<ol>
+<li>Open Custom Label, Import Label, or another Studio tab and set the label size and orientation to match your roll.</li>
+<li>Check <strong>Large preview</strong> above the live label. Studio resets the view to 100% and automatically fits the entire label inside the enlarged preview. The label stays centered and visible when you resize the browser or switch between portrait and landscape.</li>
+<li>In Custom Label on desktop, the preview stays in place while the <strong>Layers</strong> list and layer settings below it scroll independently. Scroll the lower panel to select, arrange and format layers. On a narrow screen, the preview fits the available width and the layer list follows below it.</li>
+<li>For closer inspection, use <strong>+</strong> or <strong>−</strong> to adjust magnification from 25% to 300%. Manual zoom above 100% may let you scroll within the preview to inspect details. Click <strong>Fit</strong> to return to the complete label at 100%.</li>
+<li>Uncheck <strong>Large preview</strong> to return to the smaller preview and give the editor more space. Use <strong>Rulers (mm)</strong> to show or hide the physical size guides.</li>
+</ol>
+<div class="note"><p><strong>Printing:</strong> Large Preview and the zoom controls change the on-screen viewing area. The physical label dimensions, layout, and print resolution are determined by the selected label setup and artwork.</p></div>
 <h3>Add, select, and arrange layers</h3>
 <ol>
 <li>Use <strong>+ Text</strong>, <strong>+ QR</strong>, <strong>+ Image</strong>, or a line or shape button to add an item. Each item has its own position, size, rotation, and ribbon assignment.</li>
@@ -201,11 +209,20 @@ pre{overflow:auto;background:#142b47;color:#f4f8fd;padding:1rem;border-radius:.5
 <p>Older built-in template titles are linked when opened and recognized compound placeholders in imported projects can also be reused. If an older template opens with the Add button active, select its title and use the link option. Export the project to keep the new link.</p>
 <h4>Calculate concentration, vial information and conversion</h4>
 <ol>
-<li>Expand <strong>Concentration</strong>. Enter <strong>Vial amount (mg)</strong> and <strong>Final vial volume (mL)</strong>. Use the total volume of the finished solution. Studio divides the amount by that volume to calculate the concentration in mg/mL.</li>
-<li>To show the amount and volume together, click <strong>Add vial amount / volume layer</strong>. Check <strong>Include “Pen” in amount / volume layer</strong> before adding it to use the pen format.</li>
+<li>Expand <strong>Concentration</strong>. Enter <strong>Vial amount (mg)</strong> and <strong>Final vial volume (mL)</strong>. Use the total volume of the finished solution. Studio divides the amount by that volume to calculate the concentration in mg/mL. Any linked mass, volume, concentration and conversion values on the template update automatically.</li>
+<li>For a new design, use <strong>Add vial amount / volume layer</strong> to display the combined value. Check <strong>Include “Pen” in amount / volume layer</strong> before adding it to use the pen format. On an existing pen or vial template, the linked amount-and-volume layer is already present, so edit the Vial Calc inputs to update it. Use the linked result’s Select layer button to format the existing layer.</li>
 <li>Expand <strong>Conversion</strong> and enter the <strong>Target amount (optional)</strong> in mg or mcg. The result uses the U-100 scale of 100 markings per mL. Linked conversion-table templates show additional second, third and fourth target fields for their corresponding rows. Use the amounts and volume entered for your own vial. Invalid amounts or conversions exceeding 100 U-100 units produce an explanatory message.</li>
 <li>Click <strong>Add concentration layer</strong>, <strong>Add U-100 conversion layer</strong> or <strong>Add both to label</strong>. Existing linked layers update automatically. Move, resize and style them as ordinary text layers using the selected layer’s controls.</li>
 </ol>
+<h4 id="linked-template-values">Update vial information in a portrait or landscape template</h4>
+<ol>
+<li>Open a design from <a href="#label-templates">Label Templates</a>. Enter the <strong>Compound Name</strong> and your vial amount and final volume in Vial Calc.</li>
+<li>For <strong>Pen Information</strong>, <strong>Pen Label Main</strong> and <strong>Pen with Chart</strong>, the amount-and-volume title updates automatically in the existing pen format. An example is <strong>30mg / 3ml Pen</strong>. Change either input to update the corresponding value in the line.</li>
+<li>For amount-only landscape designs, enter the vial amount in mg. The linked amount badge updates using the original style of that template. A volume-only layer, such as Storage Details, displays the entered final volume independently.</li>
+<li>For landscape conversion-table designs, enter the vial amount, final volume and the target values for each included row. For the Formula template, enter the mass and final volume to calculate its concentration banner. The Formula template’s individual ingredient descriptions are editable text layers.</li>
+<li>Use the linked results list to select a corresponding title, amount, volume or conversion layer. Adjust its layout and style in the layer editor. Preserve its fitting and Cutout settings if the text sits over a black banner.</li>
+</ol>
+<p>The amounts shown when you first open a template are its editable example values. The <a href="#template-link-table">template reference tables</a> identify the fields linked to Vial Calc in each design. Save the customized design and the calculator values together using <strong>Export editable project</strong>.</p>
 <h4>Choose which values appear on the label</h4>
 <ul>
 <li>Check <strong>Include “Concentration” on label</strong> to print wording such as <strong>Concentration 10 mg/mL</strong>. Uncheck it to show just <strong>10 mg/mL</strong>. Existing compact or colon-style templates preserve their format.</li>
@@ -326,31 +343,31 @@ Product B,20 mg,LOT-002,2</code></pre>
 <li>Choose your physical <a href="#label-stock">label stock</a> to inspect the design. White lettering and artwork over black areas have <a href="#cutouts">Cutout (show label stock)</a> enabled. If an earlier copy lacks the settings, reopen the current template from the gallery. Studio repairs the built-in defaults when loading public templates.</li>
 <li>For a blank QR area, use <strong>+ QR</strong> and enter your own information. Review every sample text, date, lot and value before printing. Use <strong>Export editable project</strong> to save and reuse your personalized design.</li>
 </ol>
-<h3>Template library and linked fields</h3>
-<p>All titles are editable through Compound Name. Other linked calculator fields depend on the template’s design. Ordinary text remains editable in Layers.</p>
+<h3 id="template-link-table">Template library and linked Vial Calc fields</h3>
+<p>All 14 built-in templates link their compound title to Compound Name and display the additional linked values listed below. The portrait and landscape templates share the same Vial Calc controls. Enter the actual values for your label and use <a href="#linked-template-values">the linked template workflow</a> to update them.</p>
 <div class="table-scroll"><table>
 <caption>40 × 20 mm templates</caption>
 <thead><tr><th scope="col">Template</th><th scope="col">Orientation</th><th scope="col">Other linked fields</th></tr></thead>
 <tbody>
-<tr><td>Weekly Tracker</td><td>Portrait</td><td>Vial amount and volume, two conversions</td></tr>
+<tr><td>Weekly Tracker</td><td>Portrait</td><td>Vial amount / volume line, first and second U-100 conversions</td></tr>
 <tr><td>Vial Information</td><td>Landscape</td><td>Vial amount</td></tr>
 <tr><td>Powder Vial</td><td>Landscape</td><td>Vial amount</td></tr>
-<tr><td>Pen Information</td><td>Portrait</td><td>Pen amount and volume, concentration, conversion</td></tr>
-<tr><td>Storage Details</td><td>Landscape</td><td>Vial amount and volume</td></tr>
+<tr><td>Pen Information</td><td>Portrait</td><td>Pen amount / volume line, concentration, U-100 conversion</td></tr>
+<tr><td>Storage Details</td><td>Landscape</td><td>Vial amount badge, final vial volume</td></tr>
 <tr><td>Bold Vial</td><td>Landscape</td><td>Vial amount</td></tr>
-<tr><td>Compound · Blue Brand</td><td>Landscape</td><td>Vial amount, conversion with vial volume</td></tr>
+<tr><td>Compound · Blue Brand</td><td>Landscape</td><td>Vial amount badge, U-100 conversion with final vial volume</td></tr>
 <tr><td>Compound · Peptide</td><td>Landscape</td><td>Vial amount</td></tr>
-<tr><td>Compound · Weekly with 4 Conversions</td><td>Landscape</td><td>Vial amount and volume, four conversions</td></tr>
-<tr><td>Compound · Vial with 3 Conversions</td><td>Landscape</td><td>Vial amount and volume, three conversions</td></tr>
-<tr><td>Pen Label Main</td><td>Portrait</td><td>Pen amount and volume, concentration, conversion</td></tr>
-<tr><td>Pen with Chart</td><td>Portrait</td><td>Pen amount and volume, protocol grid, expiry date</td></tr>
+<tr><td>Compound · Weekly with 4 Conversions</td><td>Landscape</td><td>Vial strength (amount / volume), vial volume, four U-100 conversions</td></tr>
+<tr><td>Compound · Vial with 3 Conversions</td><td>Landscape</td><td>Vial strength (amount / volume), vial volume, three U-100 conversions</td></tr>
+<tr><td>Pen Label Main</td><td>Portrait</td><td>Pen amount / volume line, concentration, U-100 conversion</td></tr>
+<tr><td>Pen with Chart</td><td>Portrait</td><td>Pen amount / volume line, protocol grid (clicks or units), expiry date</td></tr>
 </tbody></table></div>
 <div class="table-scroll"><table>
 <caption>50 × 30 mm templates</caption>
 <thead><tr><th scope="col">Template</th><th scope="col">Orientation</th><th scope="col">Other linked fields</th></tr></thead>
 <tbody>
-<tr><td>Compound · Formula</td><td>Landscape</td><td>Concentration</td></tr>
-<tr><td>Compound · Wellness &amp; Performance</td><td>Landscape</td><td>Compact units-to-mass conversion badge</td></tr>
+<tr><td>Compound · Formula</td><td>Landscape</td><td>Calculated concentration banner</td></tr>
+<tr><td>Compound · Wellness &amp; Performance</td><td>Landscape</td><td>Compact units-to-mass conversion badge (from vial amount, volume and target)</td></tr>
 </tbody></table></div>
 <p>The Blue Brand template includes a blue-ribbon accent and a holographic stock preview. The Peptide template uses crisp individual graphics and an amount badge with cutout text. Wellness &amp; Performance includes aligned individual artwork, editable lot and expiry text, and a Vial Calc badge. Pen Label Main uses an embedded script title font and single-line headings and values fitted to their respective bands. Pen Information, Pen Label Main and Pen with Chart all update their pen amount and volume line automatically from the vial fields. Landscape templates also link their displayed vial amounts, volumes and concentration where applicable. The Formula template’s individual ingredient amounts are ordinary editable text. Pen with Chart has a linked protocol chart and expiry date.</p>
 <h3>Save your own reusable templates</h3>
