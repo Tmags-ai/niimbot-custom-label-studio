@@ -364,10 +364,10 @@
       "id": 1797627491065.0977,
       "type": "text",
       "ribbon": "black",
-      "x": 8.262711864406775,
-      "y": 19.292935160346627,
-      "w": 83.38384188677409,
-      "h": 23.16217830188169,
+      "x": 9.123235090551539,
+      "y": 17.790902391544538,
+      "w": 81.75352981889692,
+      "h": 8.002026699965974,
       "size": 12,
       "font": "Arial",
       "bold": true,
@@ -376,13 +376,13 @@
       "invert": false,
       "rotate": 0,
       "radius": 0,
-      "align": "left",
+      "align": "center",
       "text": "COMPOUND",
       "initialBounds": {
-        "x": 12,
-        "y": 15,
-        "w": 45,
-        "h": 12.5
+        "x": 9.123235090551539,
+        "y": 17.790902391544538,
+        "w": 81.75352981889692,
+        "h": 8.002026699965974
       },
       "name": "Compound",
       "wrap": false,
@@ -393,7 +393,8 @@
       "groupColor": "#65c7ff",
       "groupCollapsed": false,
       "vialField": "compoundName",
-      "vialStyle": "compound-uppercase"
+      "vialStyle": "compound-uppercase",
+      "centerTextVertically": true
     },
     {
       "id": 1797627491066.2378,

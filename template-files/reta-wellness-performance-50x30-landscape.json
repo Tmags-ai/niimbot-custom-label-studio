@@ -387,14 +387,14 @@
       "type": "text",
       "name": "Product",
       "x": 4.901960784313726,
-      "y": 25.1,
+      "y": 24.303703703703704,
       "w": 52.450980392156865,
-      "h": 34.5679012345679,
+      "h": 25.91934156378601,
       "initialBounds": {
         "x": 4.901960784313726,
-        "y": 25.1,
+        "y": 24.303703703703704,
         "w": 52.450980392156865,
-        "h": 34.5679012345679
+        "h": 25.91934156378601
       },
       "ribbon": "black",
       "color": "black",
@@ -407,7 +407,8 @@
       "wrap": false,
       "textScaleX": 0.52,
       "vialField": "compoundName",
-      "vialStyle": "compound-uppercase"
+      "vialStyle": "compound-uppercase",
+      "centerTextVertically": true
     },
     {
       "id": 18,

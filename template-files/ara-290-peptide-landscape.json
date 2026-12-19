@@ -199,7 +199,8 @@
       "wrap": false,
       "textScaleX": 0.9,
       "vialField": "compoundName",
-      "vialStyle": "compound-uppercase"
+      "vialStyle": "compound-uppercase",
+      "centerTextVertically": true
     },
     {
       "id": 9,
