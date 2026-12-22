@@ -100,7 +100,7 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <button id="studioTestPrint" type="button" class="secondary">Print test label (1)</button><div id="studioPrintReview" class="print-review" role="status"></div><div id="studioPrintStatus" role="status" class="hint"></div>
 <button id="downloadPrintRaster" type="button" class="secondary">Download exact print-ready PNG (diagnose edges)</button><small>Shows the same calibrated artwork sent to the printer, including position and rotation. If the PNG is black to the top but the physical label has a white strip, the printer/label edge is not being printed.</small>
 </div>
-<small>Layers can extend beyond the printable area; anything outside the label will be clipped when printing. Use X/Y for off-label placement or arrow keys for nudging. Drag objects on the preview. Select a layer to edit its position, size, font and content. Export and import editable projects as JSON.</small>
+<small>Drag inside the selected outline to move a layer, even beyond the label. Drag a corner to resize. Only the label area prints. Use X/Y for off-label placement or arrow keys for nudging. Drag objects on the preview. Select a layer to edit its position, size, font and content. Export and import editable projects as JSON.</small>
 <div class="tools"><button id="addtext">+ Text</button><button id="addline">+ Line</button><button id="addrect">+ Rectangle</button><button id="addsquare">+ Square</button><button id="addcircle">+ Circle</button><button id="addellipse">+ Ellipse</button><button id="addtriangle">+ Triangle</button><button id="addhexagon">+ Hexagon</button><button id="addqr">+ QR</button><button id="addimage">+ Image</button></div>
 <details id="vialCalc" style="margin:12px 0;padding:12px;border:1px solid #5b7595;border-radius:10px">
 <summary style="cursor:pointer;font-weight:700">Vial Calc</summary>
@@ -1976,6 +1976,57 @@ $('largePreview').addEventListener('change',syncLargePreview);
 syncLargePreview();
 const previewResizeObserver=new ResizeObserver(updateResizeOverlay);
 previewResizeObserver.observe(c);previewResizeObserver.observe(previewParent);
+// Extend the selected layer's drag surface only into the non-printing margin.
+// Keep the canvas in charge of hit testing within the label.
+function startOutsideMove(e){
+ if(e.button!==0||studio.drag||drawingSnapBox||e.ctrlKey||e.metaKey)return;
+ const bounds=activeBounds();
+ if(!bounds)return;
+ const layer=studio.items.find(item=>item.id===studio.selected);
+ const group=backgroundSelected?null:groupDragState(layer,transformSelection(layer));
+ const p=point(e);
+ if(backgroundSelected&&!backgroundBounds)backgroundBounds={...bounds};
+ studio.drag={mode:'move',pointerId:e.pointerId,group,background:backgroundSelected,x:p.x-bounds.x,y:p.y-bounds.y};
+ c.setPointerCapture(e.pointerId);
+ e.preventDefault();e.stopPropagation();
+}
+const outsideMoveAreas=['top','bottom','left','right','recover'].map(side=>{
+ const area=document.createElement('span');
+ area.dataset.moveSide=side;
+ area.title='Drag to move the selected layer';
+ area.style.cssText='position:absolute;display:none;cursor:move;pointer-events:auto;touch-action:none;user-select:none;';
+ if(side==='recover'){
+  area.textContent='✥';
+  area.style.cssText+='background:#1685f5;color:white;border-radius:5px;font:18px/24px Arial;text-align:center;';
+ }
+ area.addEventListener('pointerdown',startOutsideMove);
+ resizeOverlay.appendChild(area);
+ return area;
+});
+function positionOutsideMoves(box,x,y){
+ const canvas=c.getBoundingClientRect();
+ const right=x+previewParent.clientWidth,bottom=y+previewParent.clientHeight;
+ const l=Math.max(x,box.left),r=Math.min(right,box.right);
+ const t=Math.max(y,box.top),b=Math.min(bottom,box.bottom);
+ const midTop=Math.max(t,canvas.top),midBottom=Math.min(b,canvas.bottom);
+ function place(index,left,top,end,base){
+  const style=outsideMoveAreas[index].style;
+  if(end<=left||base<=top){style.display='none';return;}
+  style.display='block';
+  style.left=(left-box.left-resizeOverlay.clientLeft)+'px';
+  style.top=(top-box.top-resizeOverlay.clientTop)+'px';
+  style.width=(end-left)+'px';style.height=(base-top)+'px';
+ }
+ place(0,l,t,r,Math.min(b,canvas.top));
+ place(1,l,Math.max(t,canvas.bottom),r,b);
+ place(2,l,midTop,Math.min(r,canvas.left),midBottom);
+ place(3,Math.max(l,canvas.right),midTop,r,midBottom);
+ if(r<=l||b<=t){
+  const cx=Math.max(x+46,Math.min(right-46,(box.left+box.right)/2));
+  const cy=Math.max(y+46,Math.min(bottom-46,(box.top+box.bottom)/2));
+  place(4,cx-12,cy-12,cx+12,cy+12);
+ }else outsideMoveAreas[4].style.display='none';
+}
 const resizeHandles=['nw','ne','sw','se'].map(corner=>{
  const h=document.createElement('span');
  h.dataset.corner=corner;
@@ -1994,6 +2045,7 @@ function positionResizeHandles(){
  if(resizeOverlay.style.display==='none')return;
  const box=resizeOverlay.getBoundingClientRect(),view=previewParent.getBoundingClientRect();
  const x=view.left+previewParent.clientLeft,y=view.top+previewParent.clientTop;
+ positionOutsideMoves(box,x,y);
  function pair(start,end,min,max){
   const lo=min+9,hi=Math.max(lo+16,max-9);
   const clamp=n=>Math.max(lo,Math.min(hi,n));
@@ -2114,7 +2166,7 @@ c.addEventListener('pointerdown',e=>{
 function updateStudioDrag(e){
  if(snapBoxDrag?.pointerId===e.pointerId){updateSnapBoxDrag(e);return;}
  if(!studio.drag)return;const p=point(e),d=studio.drag;
- if(d.mode==='resize'&&d.pointerId!==e.pointerId)return;
+ if(d.pointerId!=null&&d.pointerId!==e.pointerId)return;
  const selected=studio.items.find(x=>x.id===studio.selected);const el=d.background?backgroundBounds:d.group?{...d.group.bounds}:selected;if(!el||(!d.background&&layerPositionLocked(selected)))return;
  if(!d.background&&!d.recorded){recordLayerEdit();d.recorded=true;}
  if(d.mode==='rotate'){
@@ -2153,7 +2205,7 @@ function updateStudioDrag(e){
 }
 window.addEventListener('pointermove',updateStudioDrag);
 window.addEventListener('pointerup',e=>{
- if(studio.drag?.mode==='resize'&&studio.drag.pointerId!==e.pointerId)return;
+ if(studio.drag?.pointerId!=null&&studio.drag.pointerId!==e.pointerId)return;
  if(snapBoxDrag?.pointerId===e.pointerId){
   updateSnapBoxDrag(e);
   const box=snapBoxDrag.box;
