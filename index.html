@@ -1976,7 +1976,47 @@ $('largePreview').addEventListener('change',syncLargePreview);
 syncLargePreview();
 const previewResizeObserver=new ResizeObserver(updateResizeOverlay);
 previewResizeObserver.observe(c);previewResizeObserver.observe(previewParent);
-const resizeHandles=['nw','ne','sw','se'].map(corner=>{const h=document.createElement('span');h.dataset.corner=corner;h.style.cssText='position:absolute;width:12px;height:12px;background:#fff;border:2px solid #1685f5;border-radius:3px;box-sizing:border-box;pointer-events:none;';h.style.left=corner.includes('w')?'-7px':'calc(100% - 5px)';h.style.top=corner.includes('n')?'-7px':'calc(100% - 5px)';resizeOverlay.appendChild(h);return h;});
+const resizeHandles=['nw','ne','sw','se'].map(corner=>{
+ const h=document.createElement('span');
+ h.dataset.corner=corner;
+ h.style.cssText='position:absolute;width:12px;height:12px;background:#fff;border:2px solid #1685f5;border-radius:3px;box-sizing:border-box;pointer-events:auto;touch-action:none;user-select:none;transform:translate(-50%,-50%);';
+ h.style.cursor=corner==='nw'||corner==='se'?'nwse-resize':'nesw-resize';
+ h.addEventListener('pointerdown',e=>{
+  if(e.button!==0||drawingSnapBox||studio.drag)return;
+  const current=activeBounds();
+  if(current)startCornerResize(e,current,corner,point(e));
+ });
+ resizeOverlay.appendChild(h);
+ return h;
+});
+// Only move the grips when clipped. Drag deltas still use the original layer bounds.
+function positionResizeHandles(){
+ if(resizeOverlay.style.display==='none')return;
+ const box=resizeOverlay.getBoundingClientRect(),view=previewParent.getBoundingClientRect();
+ const x=view.left+previewParent.clientLeft,y=view.top+previewParent.clientTop;
+ function pair(start,end,min,max){
+  const lo=min+9,hi=Math.max(lo+16,max-9);
+  const clamp=n=>Math.max(lo,Math.min(hi,n));
+  let a=clamp(start),b=clamp(end);
+  if(b-a<16){
+   a=Math.max(lo,Math.min(hi-16,(a+b)/2-8));
+   b=a+16;
+  }
+  return [a,b];
+ }
+ const xs=pair(box.left,box.right,x,x+previewParent.clientWidth);
+ const ys=pair(box.top,box.bottom,y,y+previewParent.clientHeight);
+ for(const h of resizeHandles){
+  const east=h.dataset.corner.includes('e'),south=h.dataset.corner.includes('s');
+  const cx=xs[+east],cy=ys[+south];
+  h.style.left=(cx-box.left-resizeOverlay.clientLeft)+'px';
+  h.style.top=(cy-box.top-resizeOverlay.clientTop)+'px';
+  const pinned=Math.abs(cx-(east?box.right:box.left))>1||Math.abs(cy-(south?box.bottom:box.top))>1;
+  h.style.background=pinned?'#c3e4ff':'#fff';
+  h.title=pinned?'Drag to resize the corner outside the preview':'Drag to resize';
+ }
+}
+previewParent.addEventListener('scroll',positionResizeHandles,{passive:true});
 const rotateHandle=document.createElement('span');
 rotateHandle.title='Drag to rotate. Snaps near right angles; hold Shift to snap to 90° increments.';
 rotateHandle.style.cssText='position:absolute;right:-27px;top:-27px;width:16px;height:16px;border:2px solid #1685f5;background:#fff;border-radius:50%;box-sizing:border-box;pointer-events:auto;cursor:grab;touch-action:none;display:none;';
@@ -1994,6 +2034,7 @@ function updateResizeOverlay(){
  resizeOverlay.style.borderColor=selected?.groupId&&layerGroupColors.includes(selected.groupColor)?selected.groupColor:'#1685f5';
  resizeOverlay.style.display='block';resizeOverlay.style.left=(rect.left-pr.left+previewParent.scrollLeft+b.x*rect.width/100)+'px';resizeOverlay.style.top=(rect.top-pr.top+previewParent.scrollTop+b.y*rect.height/100)+'px';
  resizeOverlay.style.width=(b.w*rect.width/100)+'px';resizeOverlay.style.height=(b.h*rect.height/100)+'px';
+ positionResizeHandles();
 }
 function snappedLayerRotation(angle,force=false,tolerance=8){
  const rightAngle=Math.round(angle/90)*90;
@@ -2011,6 +2052,15 @@ function startRotationDrag(e,current){
  c.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();
 }
 rotateHandle.addEventListener('pointerdown',e=>{if(!drawingSnapBox&&!backgroundSelected&&e.button===0)startRotationDrag(e,activeBounds());});
+function startCornerResize(e,current,corner,start){
+ const layer=studio.items.find(el=>el.id===studio.selected);
+ const group=backgroundSelected?null:groupDragState(layer,transformSelection(layer));
+ const locked=!!group||(backgroundSelected?$('backgroundAspectLock').checked:($('aspectlock').checked||['qr','square','circle'].includes(current.type)));
+ studio.drag={group,mode:'resize',corner,start,bounds:{...current},background:backgroundSelected,locked,pointerId:e.pointerId};
+ c.setPointerCapture(e.pointerId);
+ e.preventDefault();
+ e.stopPropagation();
+}
 c.addEventListener('pointerdown',e=>{
  if(e.button!==0)return;
  if(drawingSnapBox&&snapArtworkAvailable()){
@@ -2050,7 +2100,7 @@ c.addEventListener('pointerdown',e=>{
  if(current){
   const corners={nw:[current.x,current.y],ne:[current.x+current.w,current.y],sw:[current.x,current.y+current.h],se:[current.x+current.w,current.y+current.h]};
   const corner=Object.keys(corners).find(k=>Math.abs(p.x-corners[k][0])<threshold&&Math.abs(p.y-corners[k][1])<threshold);
-  if(corner){const group=backgroundSelected?null:groupDragState(studio.items.find(el=>el.id===studio.selected),transformSelection(studio.items.find(el=>el.id===studio.selected)));studio.drag={group,mode:'resize',corner,start:p,bounds:{...current},background:backgroundSelected,locked:!!group||(backgroundSelected?$('backgroundAspectLock').checked:($('aspectlock').checked||['qr','square','circle'].includes(current.type)))};c.setPointerCapture(e.pointerId);return;}
+  if(corner){startCornerResize(e,current,corner,p);return;}
  }
  const hit=layerAtPoint(p);
  const currentLayer=studio.items.find(el=>el.id===studio.selected);
@@ -2064,6 +2114,7 @@ c.addEventListener('pointerdown',e=>{
 function updateStudioDrag(e){
  if(snapBoxDrag?.pointerId===e.pointerId){updateSnapBoxDrag(e);return;}
  if(!studio.drag)return;const p=point(e),d=studio.drag;
+ if(d.mode==='resize'&&d.pointerId!==e.pointerId)return;
  const selected=studio.items.find(x=>x.id===studio.selected);const el=d.background?backgroundBounds:d.group?{...d.group.bounds}:selected;if(!el||(!d.background&&layerPositionLocked(selected)))return;
  if(!d.background&&!d.recorded){recordLayerEdit();d.recorded=true;}
  if(d.mode==='rotate'){
@@ -2102,6 +2153,7 @@ function updateStudioDrag(e){
 }
 window.addEventListener('pointermove',updateStudioDrag);
 window.addEventListener('pointerup',e=>{
+ if(studio.drag?.mode==='resize'&&studio.drag.pointerId!==e.pointerId)return;
  if(snapBoxDrag?.pointerId===e.pointerId){
   updateSnapBoxDrag(e);
   const box=snapBoxDrag.box;
