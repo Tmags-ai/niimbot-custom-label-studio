@@ -65,7 +65,18 @@ html[data-theme="light"] .print-review{border-color:#a3b4ca;background:#eef5fc}
  #previewPanel .large-preview .preview,main.studio-active #previewPanel .large-preview .preview{--preview-height:clamp(180px,60dvh,620px)}
 }
 #studioUpdateNotice{position:fixed;right:16px;bottom:16px;z-index:1000;max-width:min(420px,calc(100vw - 32px));padding:16px;background:#172238;color:#f1f5ff;border:1px solid #5794e6;border-radius:12px;box-shadow:0 8px 28px #0005}#studioUpdateNotice[hidden]{display:none}#studioUpdateMessage{font-weight:700;margin-bottom:8px}.studio-update-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.studio-update-actions button{margin:0;width:auto}.studio-update-actions a{color:#b9d6ff;font-size:13px}html[data-theme="light"] #studioUpdateNotice{background:white;color:#152337;border-color:#3674b5}html[data-theme="light"] .studio-update-actions a{color:#164e8c}.stock-preview-controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:6px 0 10px}.stock-preview-controls label{margin:0;font-size:12px;white-space:nowrap}.stock-preview-controls select{width:auto;max-width:100%;padding:5px 9px;font-size:12px}.stock-preview-controls input[type="color"]{width:32px;height:26px;padding:1px;margin:0}.stock-preview-controls>div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.stock-preview-controls>div[hidden]{display:none}.stock-picker{min-width:0;max-width:100%}.stock-preview-controls select[hidden]{display:none}#stockPresetButton{display:flex;align-items:center;gap:8px;margin:0;padding:5px 8px;min-height:32px;width:auto;max-width:100%;font-size:12px;text-align:left;border:1px solid #526989;border-radius:7px;background:#263650;color:#eef5ff}.stock-swatch{display:block;flex:none;width:30px;height:18px;border:1px solid #8b9aaf;border-radius:4px;box-shadow:inset 0 0 0 1px #ffffff25;max-width:none!important;max-height:none!important;margin:0;object-fit:fill}.stock-chevron{margin-left:auto;color:inherit}#stockPresetMenu{position:fixed;margin:0;padding:5px;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;width:285px;max-width:calc(100vw - 24px);max-height:50vh;border:1px solid #526989;border-radius:10px;background:#18263c;color:#f1f5ff;box-shadow:0 10px 30px #0007}#stockPresetMenu .stock-group-title{font-size:10px;color:#b9cbe7;font-weight:700;margin:8px 6px 3px;text-transform:none}#stockPresetMenu button.stock-option{display:flex;align-items:center;gap:9px;width:100%;min-height:34px;margin:1px 0;padding:5px 7px;border:1px solid transparent;border-radius:6px;background:transparent;color:inherit;font-size:12px;text-align:left;font-weight:500}#stockPresetMenu button.stock-option[aria-selected="true"]{background:#284b79;border-color:#6ca4ec}#stockPresetMenu button.stock-option:hover,#stockPresetMenu button.stock-option:focus-visible{background:#344d6d;outline:2px solid #81b4f6;outline-offset:-2px}#stockPresetMenu .stock-option-check{margin-left:auto;visibility:hidden}#stockPresetMenu [aria-selected="true"] .stock-option-check{visibility:visible}html[data-theme="light"] #stockPresetButton{background:white;color:#172238;border-color:#a3b4ca}html[data-theme="light"] #stockPresetMenu{background:white;color:#172238;border-color:#a3b4ca;box-shadow:0 10px 30px #0003}html[data-theme="light"] #stockPresetMenu .stock-group-title{color:#40546d}html[data-theme="light"] #stockPresetMenu button.stock-option[aria-selected="true"]{background:#dcecff;border-color:#73a4db}html[data-theme="light"] #stockPresetMenu button.stock-option:hover,html[data-theme="light"] #stockPresetMenu button.stock-option:focus-visible{background:#e5eef9;outline-color:#3674b5}
-#vialLinkedLayers{display:grid;gap:8px;margin:10px 0} .vial-link-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px;border:1px solid #41516c;border-radius:8px} .vial-link-row label{margin:0;min-width:0;overflow-wrap:anywhere;color:#e9f0ff} .vial-link-row small{margin:3px 0 0;white-space:pre-line} .vial-link-row button{margin:0;padding:8px;font-size:12px;white-space:nowrap} .vial-link-row input{margin:0} </style><script src="./release-history.js?v=4" defer></script>
+#vialCalc .calc-section{margin:0;border-top:1px solid #7e90ad66}
+#vialCalc .calc-section[open]{padding-bottom:12px}
+#vialCalc .calc-section>summary{cursor:pointer;padding:12px 0;font-weight:650;line-height:1.4}
+#vialCalc .calc-section>summary span{float:right;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:500;opacity:.82}
+#vialCalc .calc-section[open]>summary span,#vialCalc [hidden],#vialCalc .calc-result:empty{display:none!important}
+#vialCalc .calc-section>summary:hover{text-decoration:underline}
+#vialCalc .calc-result{margin:7px 0;overflow-wrap:anywhere;white-space:pre-line}
+#vialCalc .calc-result button{display:block;text-align:left;white-space:pre-line;overflow-wrap:anywhere;padding:9px 10px;margin:4px 0}
+#vialCalc .calc-result button:after{content:'↗';float:right}
+#vialCalc .calc-actions{border-top:1px solid #7e90ad66;padding-top:8px}
+#vialCalc .calc-actions button{margin:0;padding:8px}
+.vial-link-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px;border:1px solid #41516c;border-radius:8px} .vial-link-row label{margin:0;min-width:0;overflow-wrap:anywhere;color:#e9f0ff} .vial-link-row small{margin:3px 0 0;white-space:pre-line} .vial-link-row button{margin:0;padding:8px;font-size:12px;white-space:nowrap} .vial-link-row input{margin:0} </style><script src="./release-history.js?v=4" defer></script>
 </head><body><header><h1>NIIMBOT Custom Label Studio</h1><div class="hint" style="margin:6px 0 10px"><strong id="appVersion">Checking Studio version…</strong> · <time id="appReleaseDate"></time> · <a href="./changelog.html" style="color:inherit">What's new</a></div><button id="themeToggle" class="secondary" type="button" aria-pressed="false">Light theme</button><div style="color:#9cb0d0;margin-top:6px">Local label designer and direct Bluetooth printing</div>
 <a href="https://buymeacoffee.com/tmags" target="_blank" rel="noopener noreferrer"
 style="display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 16px;background:#ffdd64;color:#242424;border-radius:9px;text-decoration:none;font-weight:750"
@@ -104,23 +115,26 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <div class="tools"><button id="addtext">+ Text</button><button id="addline">+ Line</button><button id="addrect">+ Rectangle</button><button id="addsquare">+ Square</button><button id="addcircle">+ Circle</button><button id="addellipse">+ Ellipse</button><button id="addtriangle">+ Triangle</button><button id="addhexagon">+ Hexagon</button><button id="addqr">+ QR</button><button id="addimage">+ Image</button></div>
 <details id="vialCalc" style="margin:12px 0;padding:12px;border:1px solid #5b7595;border-radius:10px">
 <summary style="cursor:pointer;font-weight:700">Vial Calc</summary>
-<label for="vialCompoundName">Compound Name</label><input id="vialCompoundName" type="text" placeholder="Compound" value="Compound" autocomplete="off"><small>Updates linked compound titles as you type.</small>
+<small style="margin:6px 0 10px">Select a linked result to edit its layer. Use Layers to move, hide or delete it.</small>
+<details class="calc-section" open><summary>Compound name <span id="calcNameSummary"></span></summary>
+<input id="vialCompoundName" aria-label="Compound Name" type="text" placeholder="Compound" value="Compound" autocomplete="off">
 <button id="vialCompoundLayer" type="button" class="secondary">Add compound name layer</button>
-<small>Enter the final solution volume in the vial. The U-100 scale uses 100 units per mL.</small>
-<details open class="advanced"><summary>Concentration</summary>
+</details>
+<details open class="calc-section"><summary>Concentration <span id="calcMassSummary"></span></summary>
+
 <div class="grid">
 <div><label for="vialMass">Vial amount (mg)</label><input id="vialMass" type="number" min="0" step="any"></div>
 <div><label for="vialVolume">Final vial volume (mL)</label><input id="vialVolume" type="number" min="0" step="any"></div>
-</div><p id="vialConcentrationResult" class="hint"></p>
+</div><p class="calc-result hint" id="vialConcentrationResult"></p>
 <button id="vialConcentrationLayer" type="button" class="secondary" disabled>Add concentration layer</button>
 <label><input id="vialShowConcentration" type="checkbox" style="width:auto"> Show concentration on label</label>
 <label><input id="vialIncludeConcentrationLabel" type="checkbox" style="width:auto"> Include “Concentration” on label</label>
 <label><input id="vialSummaryPen" type="checkbox" style="width:auto"> Include “Pen” in amount / volume layer</label>
-<p id="vialSummaryResult" class="hint"></p>
+<p class="calc-result hint" id="vialSummaryResult"></p>
 <button id="vialSummaryLayer" type="button" class="secondary" disabled>Add vial amount / volume layer</button>
-<small>Check Include “Concentration” to add and show the concentration layer automatically. Uncheck it to remove the word; use Show concentration to hide the entire layer. New layers use available label space. Packed templates make room automatically; you can move or resize the new layer.</small>
+
 </details>
-<details open class="advanced"><summary>Conversion</summary><div><label for="vialTarget">Target amount (optional)</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget" type="number" min="0" step="any"><select id="vialTargetUnit" aria-label="Target amount (optional) unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
+<details open class="calc-section"><summary>Conversion <span id="calcTargetSummary"></span></summary><div><label for="vialTarget">Target amount (optional)</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget" type="number" min="0" step="any"><select id="vialTargetUnit" aria-label="Target amount (optional) unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
 <label for="targetMeasure">Target output</label>
 <select id="targetMeasure"><option value="units">Units (U-100)</option><option value="clicks">Clicks</option></select>
 <div id="targetClickProfile" hidden>
@@ -133,18 +147,19 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <div id="vialTarget2Control" hidden><label for="vialTarget2">Second target amount</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget2" type="number" min="0" step="any"><select id="vialTarget2Unit" aria-label="Second target amount unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
 <div id="vialTarget3Control" hidden><label for="vialTarget3">Third target amount</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget3" type="number" min="0" step="any"><select id="vialTarget3Unit" aria-label="Third target amount unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
 <div id="vialTarget4Control" hidden><label for="vialTarget4">Fourth target amount</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget4" type="number" min="0" step="any"><select id="vialTarget4Unit" aria-label="Fourth target amount unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
-<p id="vialResult" role="status" class="hint"></p>
-<fieldset style="margin:10px 0;border:1px solid #41516c;border-radius:8px">
-<legend>Show on label</legend>
-<label><input id="vialShowConversion" type="checkbox" checked style="width:auto"> <span id="targetOutputCaption">U-100 conversion</span></label>
-<label><input id="vialShowProtocol" type="checkbox" checked style="width:auto"> Protocol</label>
-</fieldset>
+<p class="calc-result hint" id="vialResult" role="status"></p>
+
+
+<label><input id="vialShowConversion" type="checkbox" checked style="width:auto"> Show <span id="targetOutputCaption">U-100 conversion</span> on label</label>
+
+
 <button id="vialSampleLayer" type="button" class="secondary" disabled>Add U-100 conversion layer</button>
-<button id="vialBothLayers" type="button" disabled>Add both to label</button>
+<button id="vialBothLayers" type="button" disabled>Add concentration and conversion</button>
 </details>
+<details class="calc-section" id="calcProtocolSection"><summary>Protocol <span id="calcProtocolSummary">Off</span></summary>
 <label><input id="vialProtocolEnabled" type="checkbox" style="width:auto"> Enable Protocol</label>
-<details id="vialProtocolOptions" class="advanced" open hidden>
-<summary>Protocol settings</summary>
+<div id="vialProtocolOptions" hidden>
+<label><input id="vialShowProtocol" type="checkbox" checked style="width:auto"> Show protocol on label</label>
 <div class="grid">
 <div><label for="protocolLayout">Protocol layout</label><select id="protocolLayout"><option value="schedule">Schedule</option><option value="grid">Grid</option></select></div>
 <div><label for="protocolMeasure">Show</label><select id="protocolMeasure"><option value="units">Units (U-100)</option><option value="clicks">Clicks</option></select></div>
@@ -175,14 +190,14 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <div class="vial-protocol-days" role="group" aria-label="Stage 4 weekdays"><label><input id="vialProtocolDay4Mon" type="checkbox"> Mon</label><label><input id="vialProtocolDay4Tue" type="checkbox"> Tue</label><label><input id="vialProtocolDay4Wed" type="checkbox"> Wed</label><label><input id="vialProtocolDay4Thu" type="checkbox"> Thu</label><label><input id="vialProtocolDay4Fri" type="checkbox"> Fri</label><label><input id="vialProtocolDay4Sat" type="checkbox"> Sat</label><label><input id="vialProtocolDay4Sun" type="checkbox"> Sun</label></div>
 </fieldset>
 </div>
-<p id="vialProtocolResult" role="status" style="white-space:pre-line"></p>
+<p class="calc-result hint" id="vialProtocolResult" role="status" style="white-space:pre-line"></p>
 <button id="vialProtocolLayer" type="button" class="secondary" disabled>Add protocol layer</button>
 <button id="vialGridLayer" type="button" class="secondary">Add grid layer</button>
-</details>
-<h4 style="margin-bottom:4px">Linked label layers</h4><small style="margin-top:0">Check a row to show it on the label. Select layer opens its formatting controls.</small><div id="vialLinkedLayers"></div><button id="resetVialCalc" type="button" class="secondary">Reset calculator</button>
-<small>Linked layers update as you edit the numbers. Position and style them like other text layers. Use Export editable project to save the calculator and its layers together.</small>
-<details class="advanced" style="margin-top:12px">
-<summary>Dates and times</summary>
+</div></details>
+
+
+<details class="calc-section">
+<summary>Dates and times <span id="calcDateSummary"></span></summary>
 <fieldset><legend>Reconstitution</legend>
 <label for="vialReconstitutedAt">Reconstituted date and time</label>
 <input id="vialReconstitutedAt" type="datetime-local" step="1" aria-describedby="vialReconstitutedHelp">
@@ -199,6 +214,7 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <label><input id="vialShowExpiry" type="checkbox" checked style="width:auto"> Show expiry on label</label>
 </fieldset>
 </details>
+<div class="calc-actions"><button id="resetVialCalc" type="button" class="secondary">Reset calculator</button></div>
 </details>
 <input type="file" id="elementfile" accept="image/*" hidden>
 <div class="grid"><div><label>Label size</label><div class="hint">Set the size in Printer & Setup. The selected dimensions apply here too.</div></div><div><label>Rotation</label><select id="rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div></div>
@@ -1522,8 +1538,8 @@ if(['qr','square','circle'].includes(el.type)){const d=dims();el.h=el.w*d.w_px/d
  div.className='layer'+(el.id===studio.selected?' active':'')+(el.groupId?' group-member':'')+(el.groupId&&el.groupId===selectedGroupId?' group-selected':'')+(checkedLayers.has(el.id)?' multi-selected':'');
  if(el.groupId)div.style.setProperty('--group-color',el.groupColor);const select=document.createElement('button');select.type='button';select.className='layer-select';select.textContent=layerLabel(el);select.setAttribute('aria-pressed',String(el.id===studio.selected));select.onclick=()=>{multiCanvasSelection=false;backgroundSelected=false;studio.selected=el.id;selection();$('layerEditorTitle').focus({preventScroll:true});};div.append(select);
  const check=document.createElement('input');check.type='checkbox';check.style.width='18px';check.style.height='18px';check.style.flexShrink='0';check.title='Check this layer for grouping or group membership changes';check.checked=checkedLayers.has(el.id);check.setAttribute('aria-label','Check '+layerLabel(el)+' for grouping');check.onchange=()=>{if(check.checked)checkedLayers.add(el.id);else checkedLayers.delete(el.id);div.classList.toggle('multi-selected',check.checked);$('groupMembershipStatus').hidden=true;updateGroupActionState();updateResizeOverlay();};div.prepend(check);
- for(const [icon,key,label] of [[el.hidden?'○':'👁','hidden','Visibility'],[el.locked?'🔒':'🔓','locked','Position lock']]){
-  const toggle=document.createElement('button');toggle.type='button';toggle.textContent=icon;toggle.title=label;toggle.setAttribute('aria-label',label+' for '+layerLabel(el));toggle.setAttribute('aria-pressed',String(key==='hidden'?!el.hidden:!!el[key]));toggle.onclick=()=>{recordLayerEdit();el[key]=!el[key];selection();};div.append(toggle);
+ for(const [icon,key,label] of [[!layerVisible(el)?'○':'👁','hidden','Visibility'],[el.locked?'🔒':'🔓','locked','Position lock']]){
+  const toggle=document.createElement('button');toggle.type='button';toggle.textContent=icon;toggle.title=label;toggle.setAttribute('aria-label',label+' for '+layerLabel(el));toggle.setAttribute('aria-pressed',String(key==='hidden'?layerVisible(el):!!el[key]));toggle.onclick=()=>{recordLayerEdit();if(key==='hidden')toggleLayerVisibility(el);else el[key]=!el[key];selection();};div.append(toggle);
  }
  if(el.groupId){
   const badge=document.createElement('small');badge.className='layer-group-badge';badge.textContent=el.groupName;badge.title=el.groupName;div.append(badge);
@@ -2436,17 +2452,31 @@ function selectedCompoundTarget(){
 function isReconstitutedLayer(layer){
  return layer.type==='text'&&!!(layer.reconstitutedDate||layer.name==='Reconstituted date and time');
 }
+function calcVisibilityControl(layer){
+ if(isReconstitutedLayer(layer))return 'vialShowReconstituted';
+ if(!isVialLayer(layer))return null;
+ if(isTargetField(layer.vialField))return 'vialShowConversion';
+ return ({expiryDate:'vialShowExpiry',concentration:'vialShowConcentration',protocol:'vialShowProtocol'})[layer.vialField]||null;
+}
+function toggleLayerVisibility(layer){
+ const control=calcVisibilityControl(layer),show=!layerVisible(layer);
+ layer.hidden=!show;
+ if(!control)return;
+ const related=studio.items.filter(item=>calcVisibilityControl(item)===control);
+ if(show&&!$(control).checked){
+  for(const item of related)item.hidden=item!==layer;
+ }
+ $(control).checked=show||($(control).checked&&related.some(item=>!item.hidden));
+ if(show&&control==='vialShowProtocol')$('vialProtocolEnabled').checked=true;
+ lastVialInputs=vialInputs();
+ refreshVialCalc();
+}
 function layerVisible(layer){
  if(layer.hidden)return false;
- if(isReconstitutedLayer(layer))return $('vialShowReconstituted').checked;
- if(!isVialLayer(layer))return true;
- const field=layer.vialField;
- if(field==='expiryDate')return $('vialShowExpiry').checked;
- if(field==='concentration')return $('vialShowConcentration').checked;
- if(field==='protocol')return $('vialProtocolEnabled').checked&&$('vialShowProtocol').checked;
- if(/^sample[2-4]?$/.test(field)||field==='vialConversionWithVolume')return $('vialShowConversion').checked;
- return true;
+ const control=calcVisibilityControl(layer);
+ return (!control||$(control).checked)&&(control!=='vialShowProtocol'||$('vialProtocolEnabled').checked);
 }
+
 function vialInputs(){
  return {
   ...Object.fromEntries([...vialInputIds,...vialAmountUnitIds].map(id=>[id,$(id).value])),
@@ -2486,6 +2516,7 @@ function restoreVialInputs(values){
   }
  }
  $('vialProtocolEnabled').checked=values?.protocolEnabled===true;
+ $('calcProtocolSection').open=$('vialProtocolEnabled').checked;
  vialProtocolDayIds.forEach((ids,row)=>{
   const selected=legacyGrid?[]:values?.protocolDays?.[row];
   ids.forEach((id,i)=>{$(id).checked=Array.isArray(selected)&&selected.includes(vialWeekdays[i]);});
@@ -2708,10 +2739,10 @@ function formatVialLayer(layer,text){
 }
 function appendVialResult(container,field,text){
  if(!text)return;
- const layer=studio.items.find(item=>isVialLayer(item)&&item.vialField===field);
+ const layer=studio.items.find(item=>isVialLayer(item)&&(item.vialField===field||(field==='sample'&&item.vialField==='vialConversionWithVolume')));
  if(!layer){const result=document.createElement('span');result.textContent=text+' ';container.append(result);return;}
  const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=text;button.title='Select linked layer';
- button.onclick=()=>{studio.selected=layer.id;selection();$('layerEditorTitle').focus();};
+ button.onclick=()=>{multiCanvasSelection=false;backgroundSelected=false;$('layerSearch').value='';studio.selected=layer.id;selection();$('layerEditorTitle').focus();};
  container.append(button);
 }
 function refreshVialCalc(){
@@ -2734,21 +2765,8 @@ function refreshVialCalc(){
   $('stageWeeks'+i).hidden=grid||!inputs.protocolDuration;
 
  }
- const protocolResult=$('vialProtocolResult');protocolResult.replaceChildren();appendVialResult(protocolResult,'protocol',values.protocol);if(values.protocolMessage)protocolResult.append(document.createTextNode('\n'+values.protocolMessage));
- const message=!values.concentration?'Enter a positive vial amount and final volume.':
-  values.capacityMessage||(inputs.vialTarget&&!values.sample?'Enter a positive target amount no greater than the vial amount.':'');
- const conversionFields=['sample',...vialExtraTargets.map(([i])=>'sample'+i)];
- const extraMessages=vialExtraTargets.flatMap(([i,name])=>values['targetMessage'+i]
-  ? [name+' target: '+values['targetMessage'+i]]:[]);
- const concentrationResult=$('vialConcentrationResult');concentrationResult.replaceChildren();
- const concentrationLayer=studio.items.find(layer=>layer.vialField==='concentration')||{vialField:'concentration'};
- appendVialResult(concentrationResult,'concentration',formatVialLayer(concentrationLayer,values.concentration)||'Enter vial amount and final volume.');
- const summaryResult=$('vialSummaryResult');summaryResult.replaceChildren();
- const summaryLayer=studio.items.find(layer=>layer.vialField==='vialSummary')||{vialField:'vialSummary'};
- appendVialResult(summaryResult,'vialSummary',formatVialLayer(summaryLayer,values.vialSummary));
- const conversionResult=$('vialResult');conversionResult.replaceChildren();for(const field of conversionFields)if(values[field])appendVialResult(conversionResult,field,values[field]+(targetClicks?'':' (U-100)'));
- conversionResult.append(document.createTextNode([message,...extraMessages].filter(Boolean).join(' · ')));
- updateVialLayerLinks();
+ updateVialLayerLinks(values,inputs);
+
  let changed=false;
  for(const layer of studio.items.filter(isVialLayer)){
   const text=formatVialLayer(layer,values[layer.vialField]||'');
@@ -2760,6 +2778,9 @@ function refreshVialCalc(){
 for(const id of vialControls)$(id).addEventListener('input',()=>{
  if(batch.running)return;
  recordLayerEdit(id,lastVialInputs);
+ if(vialVisibilityIds.includes(id)&&$(id).checked){
+  for(const item of studio.items)if(calcVisibilityControl(item)===id)item.hidden=false;
+ }
  if(['vialIncludeConcentrationLabel','vialShowConcentration'].includes(id)&&$(id).checked){
   const existing=studio.items.filter(layer=>isVialLayer(layer)&&layer.vialField==='concentration');
   $('vialShowConcentration').checked=true;
@@ -2777,9 +2798,30 @@ for(const id of vialControls)$(id).addEventListener('input',()=>{
  }
  if(vialVisibilityIds.includes(id))selection();
 });
-function updateVialLayerLinks(){
- const links=$('vialLinkedLayers');links.replaceChildren();
- const values=vialLayerValues(vialInputs());
+function updateVialLayerLinks(values,inputs=vialInputs()){
+ values??=vialLayerValues(inputs);
+ const targetClicks=inputs.targetMeasure==='clicks';
+ $('calcNameSummary').textContent=inputs.vialCompoundName.trim()||'';
+ $('calcMassSummary').textContent=values.vialSummary||'';
+ $('calcTargetSummary').textContent=values.sample||(targetClicks?'Clicks':'Units');
+ $('calcProtocolSummary').textContent=inputs.protocolEnabled?(inputs.protocolLayout==='grid'?'Grid':'Schedule'):'Off';
+ $('calcDateSummary').textContent=inputs.vialExpiryDate?'Expiry '+inputs.vialExpiryDate:inputs.vialReconstitutedAt?.slice(0,10)||'';
+  const protocolResult=$('vialProtocolResult');protocolResult.replaceChildren();appendVialResult(protocolResult,'protocol',values.protocol);if(values.protocolMessage)protocolResult.append(document.createTextNode('\n'+values.protocolMessage));
+ const message=!values.concentration?'Enter a positive vial amount and final volume.':
+  values.capacityMessage||(inputs.vialTarget&&!values.sample?'Enter a positive target amount no greater than the vial amount.':'');
+ const conversionFields=['sample',...vialExtraTargets.map(([i])=>'sample'+i)];
+ const extraMessages=vialExtraTargets.flatMap(([i,name])=>values['targetMessage'+i]
+  ? [name+' target: '+values['targetMessage'+i]]:[]);
+ const concentrationResult=$('vialConcentrationResult');concentrationResult.replaceChildren();
+ const concentrationLayer=studio.items.find(layer=>layer.vialField==='concentration')||{vialField:'concentration'};
+ appendVialResult(concentrationResult,'concentration',formatVialLayer(concentrationLayer,values.concentration)||'Enter vial amount and final volume.');
+ const summaryResult=$('vialSummaryResult');summaryResult.replaceChildren();
+ const summaryLayer=studio.items.find(layer=>layer.vialField==='vialSummary')||{vialField:'vialSummary'};
+ appendVialResult(summaryResult,'vialSummary',formatVialLayer(summaryLayer,values.vialSummary));
+ const conversionResult=$('vialResult');conversionResult.replaceChildren();for(const field of conversionFields)if(values[field])appendVialResult(conversionResult,field,values[field]+(targetClicks?'':' (U-100)'));
+ conversionResult.append(document.createTextNode([message,...extraMessages].filter(Boolean).join(' · ')));
+
+
  const added=field=>studio.items.some(layer=>isVialLayer(layer)&&layer.vialField===field);
  $('vialCompoundLayer').disabled=false;
  $('vialCompoundLayer').textContent=added('compoundName')?'Select linked compound name layer':selectedCompoundTarget()?'Link existing text as compound name':'Add compound name layer';
@@ -2803,23 +2845,12 @@ function updateVialLayerLinks(){
  $('vialGridLayer').textContent=added('protocol')?'Switch to grid':'Add grid layer';
  $('vialGridLayer').hidden=inGrid&&added('protocol');
  $('vialGridLayer').disabled=inGrid&&!values.protocol;
- for(const [field,baseLabel] of vialLayerTypes){
-  const label=$('targetMeasure').value==='clicks'?baseLabel.replace('U-100 conversion','Click conversion'):baseLabel;
-  const layer=studio.items.find(item=>isVialLayer(item)&&item.vialField===field);
-  if(!layer)continue;
-  const row=document.createElement('div'),button=document.createElement('button');
-  button.type='button';button.className='secondary';button.textContent='Select layer';
-  button.setAttribute('aria-label','Select '+label.toLowerCase()+' layer');
-  button.onclick=()=>{studio.selected=layer.id;selection();$('layerEditorTitle').focus();};
-  const visibility=document.createElement('input');visibility.type='checkbox';visibility.style.width='auto';visibility.checked=layerVisible(layer);visibility.setAttribute('aria-label','Show '+label+' on label');
-  const visibilityId=field==='concentration'?'vialShowConcentration':field==='protocol'?'vialShowProtocol':field==='expiryDate'?'vialShowExpiry':/^sample[2-4]?$/.test(field)||field==='vialConversionWithVolume'?'vialShowConversion':null;
-  visibility.onchange=()=>{recordLayerEdit();layer.hidden=!visibility.checked;if(visibility.checked&&visibilityId)$(visibilityId).checked=true;if(visibility.checked&&field==='protocol')$('vialProtocolEnabled').checked=true;lastVialInputs=vialInputs();refreshVialCalc();selection();};
-  const value=document.createElement('label');visibility.id='vial-link-'+field;value.htmlFor=visibility.id;
-  const title=document.createElement('strong');title.textContent=label;
-  const preview=document.createElement('small');preview.textContent=formatVialLayer(layer,values[field]||'')||'No value entered';
-  value.append(title,preview);
-  row.append(visibility,value,button);links.append(row);
- }
+ for(const [id,field] of [['vialConcentrationLayer','concentration'],['vialSummaryLayer','vialSummary'],['vialSampleLayer','sample']])$(id).hidden=added(field);
+ $('vialBothLayers').hidden=added('concentration')||added('sample');
+ $('vialProtocolLayer').hidden=inGrid||added('protocol');
+ $('vialExpiryLayer').textContent=added('expiryDate')?'Select expiry date layer':'Add expiry date layer';
+ $('vialExpiryLayer').disabled=!values.expiryDate&&!added('expiryDate');
+
 }
 function concentrationPlacement(text){
  const d=dims(),sx=d.w_px/100,sy=d.h_px/100;
@@ -2944,7 +2975,11 @@ $('vialCompoundLayer').onclick=()=>{
  }
  addVialLayers(['compoundName'],{name:'Compound name',size:16,bold:true,wrap:false});
 };
-$('vialExpiryLayer').onclick=()=>addVialLayers(['expiryDate'],{name:'Expiry date',size:9,wrap:false});
+$('vialExpiryLayer').onclick=()=>{
+ const linked=studio.items.find(layer=>layer.vialField==='expiryDate');
+ if(!linked)return addVialLayers(['expiryDate'],{name:'Expiry date',size:9,wrap:false});
+ multiCanvasSelection=false;backgroundSelected=false;studio.selected=linked.id;selection();$('layerEditorTitle').focus();
+};
 $('vialSummaryLayer').onclick=()=>addVialLayers(['vialSummary'],{
  font:'Impact',size:12,wrap:false
 });
