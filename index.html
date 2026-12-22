@@ -115,14 +115,14 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 </div>
 <small>Drag inside the selected outline to move a layer, even beyond the label. Drag a corner to resize. Only the label area prints. Use X/Y for off-label placement or arrow keys for nudging. Drag objects on the preview. Select a layer to edit its position, size, font and content. Export and import editable projects as JSON.</small>
 <div class="tools"><button id="addtext">+ Text</button><button id="addline">+ Line</button><button id="addrect">+ Rectangle</button><button id="addsquare">+ Square</button><button id="addcircle">+ Circle</button><button id="addellipse">+ Ellipse</button><button id="addtriangle">+ Triangle</button><button id="addhexagon">+ Hexagon</button><button id="addqr">+ QR</button><button id="addimage">+ Image</button></div>
-<details id="vialCalc" style="margin:12px 0;padding:12px;border:1px solid #5b7595;border-radius:10px">
+<details open id="vialCalc" style="margin:12px 0;padding:12px;border:1px solid #5b7595;border-radius:10px">
 <summary style="cursor:pointer;font-weight:700">Vial Calc</summary>
 <small style="margin:6px 0 10px">Select a linked result to edit its layer. Use Layers to move, hide or delete it.</small>
-<details class="calc-section" open><summary>Compound name <span id="calcNameSummary"></span></summary>
+<details class="calc-section"><summary>Compound name <span id="calcNameSummary"></span></summary>
 <input id="vialCompoundName" aria-label="Compound Name" type="text" placeholder="Compound" value="Compound" autocomplete="off">
 <button id="vialCompoundLayer" type="button" class="secondary">Add compound name layer</button>
 </details>
-<details open class="calc-section"><summary>Concentration <span id="calcMassSummary"></span></summary>
+<details class="calc-section"><summary>Concentration <span id="calcMassSummary"></span></summary>
 
 <div class="grid">
 <div><label for="vialMass">Vial amount (mg)</label><input id="vialMass" type="number" min="0" step="any"></div>
@@ -136,7 +136,7 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <button id="vialSummaryLayer" type="button" class="secondary" disabled>Add vial amount / volume layer</button>
 
 </details>
-<details open class="calc-section"><summary>Conversion <span id="calcTargetSummary"></span></summary><div><label for="vialTarget">Target amount (optional)</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget" type="number" min="0" step="any"><select id="vialTargetUnit" aria-label="Target amount (optional) unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
+<details class="calc-section"><summary>Conversion <span id="calcTargetSummary"></span></summary><div><label for="vialTarget">Target amount (optional)</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget" type="number" min="0" step="any"><select id="vialTargetUnit" aria-label="Target amount (optional) unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
 <label for="targetMeasure">Target output</label>
 <select id="targetMeasure"><option value="units">Units (U-100)</option><option value="clicks">Clicks</option></select>
 <div id="targetClickProfile" hidden>
@@ -2566,7 +2566,6 @@ function restoreVialInputs(values){
   }
  }
  $('vialProtocolEnabled').checked=values?.protocolEnabled===true;
- $('calcProtocolSection').open=$('vialProtocolEnabled').checked;
  vialProtocolDayIds.forEach((ids,row)=>{
   const selected=legacyGrid?[]:values?.protocolDays?.[row];
   ids.forEach((id,i)=>{$(id).checked=Array.isArray(selected)&&selected.includes(vialWeekdays[i]);});
@@ -3315,7 +3314,8 @@ async function importEditableProject(file,remember=true,fromGallery=false){
   const compoundValues=restoreCompoundLink(studio.items,data.vialCalc,file.name);
   const penValues=restorePenSummaryLink(studio.items,compoundValues,file.name);
   restoreVialInputs(restoreLandscapeVialLinks(studio.items,penValues,file.name));
-  $('vialCalc').open=$('vialProtocolEnabled').checked||studio.items.some(isVialLayer);
+  $('vialCalc').open=true;
+  for(const section of $('vialCalc').querySelectorAll('.calc-section'))section.open=false;
   if(typeof data.backgroundImage==='string'&&data.backgroundImage.startsWith('data:image/')){
    const background=new Image();background.src=data.backgroundImage;await background.decode();finished=background;
   }else finished=null;
