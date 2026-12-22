@@ -1493,7 +1493,10 @@ function drawStudioLayers(mono,pass,filter,paper='#fff'){
   const patterns={solid:[],dotted:[unit*.4,unit*1.7],short:[unit*1.5,unit],dash:[unit*3,unit*1.5],long:[unit*6,unit*2]};
   ctx.setLineDash(patterns[strokeStyle]||[]);ctx.lineCap=strokeStyle==='dotted'?'round':'butt';
   const left=-w/2,top=-h/2;
-  if(el.type==='text')drawLayerText(ctx,el,left,top,w,h);
+  if(el.type==='text'){
+   const draft=el.vialField==='protocol'&&!el.text&&!pass&&!monoPrintMode&&!stockPreviewSuppressed&&pendingProtocolText;
+   drawLayerText(ctx,draft?{...el,text:draft}:el,left,top,w,h);
+  }
   if(el.type==='line'){ctx.beginPath();ctx.moveTo(left,top+h/2);ctx.lineTo(left+w,top+h/2);ctx.stroke();}
   if(outlinedShapes.includes(el.type)){
     ctx.beginPath();
@@ -2655,11 +2658,25 @@ function calculateTarget(inputs){
  }
  return {...vial,sample,capacityMessage:message};
 }
+function pendingClickPreview(inputs){
+ const grid=inputs.protocolLayout==='grid';
+ return vialProtocolRows.flatMap(([amountId,weeksId],i)=>{
+  const amount=Number(inputs[amountId]);
+  if(!Number.isFinite(amount)||amount<=0)return [];
+  const days=inputs.protocolDays?.[i]||[];
+  const unit=inputs['vialProtocolUnit'+(i+1)]==='mcg'?'mcg':'mg';
+  const portion=Number((amount/Math.max(1,days.length)).toPrecision(6))+unit;
+  if(grid)return [portion+' | Pending'];
+  const weeks=Number(inputs[weeksId]);
+  const duration=inputs.protocolDuration&&weeks>0?' for '+weeks+(weeks===1?' week':' weeks'):'';
+  return [portion+' · Clicks pending'+(days.length?' each '+days.join(', '):'')+duration];
+ }).join('\n');
+}
 function calculateVialProtocol(inputs,concentration){
  if(!inputs.protocolEnabled)return {text:'',message:''};
  const grid=inputs.protocolLayout==='grid',clicks=inputs.protocolMeasure==='clicks';
  const durationVisible=!grid&&inputs.protocolDuration!==false;
- if(clicks&&!inputs.clickScaleConfirmed)return {text:'',message:'Confirm the pen scale above before using automatic clicks.'};
+ if(clicks&&!inputs.clickScaleConfirmed)return {text:'',message:'Click counts are pending. Confirm the pen scale only if verified. Printing is paused for this layer.'};
  if(clicks&&!concentration)return {text:'',message:'Enter the vial amount and final volume to calculate clicks.'};
  const stages=vialProtocolRows.flatMap(([mgId,weeksId],index)=>{
   const amount=inputs[mgId],duration=durationVisible?inputs[weeksId]:'',selected=inputs.protocolDays?.[index];
@@ -2748,6 +2765,7 @@ function vialLayerValues(inputs){
  const expiryDate=expiry&&Number.isFinite(expiry.getTime())?reconstitutedLayerText(expiry).reconstitutedDate:'';
  const vial=calculateTarget(inputs);
  const protocol=calculateVialProtocol(inputs,vial.concentration);
+ const preview=inputs.protocolEnabled&&inputs.protocolMeasure==='clicks'&&!protocol.text?pendingClickPreview(inputs):'';
  const extra={};
  for(const [i] of vialExtraTargets){
   const target=inputs['vialTarget'+i],conversion=calculateTarget({...inputs,vialTarget:target,vialTargetUnit:inputs['vialTarget'+i+'Unit']});
@@ -2761,7 +2779,7 @@ function vialLayerValues(inputs){
  const mass=Number(inputs.vialMass);
  const vialAmount=Number.isFinite(mass)&&mass>0?mass+' MG':'';
  const vialConversionWithVolume=vial.sample?vial.sample.replace(/^(.*) (mg|mcg) = (.*) units$/,'$3 Units = $1$2')+' - '+Number(inputs.vialVolume)+'ml bac':'';
- return {...vial,compoundName:String(inputs.vialCompoundName??'').trim()||'Compound',expiryDate,vialAmount,vialConversionWithVolume,...extra,vialVolumeText,vialSummary,protocol:protocol.text,protocolMessage:protocol.message,stageResults:protocol.stageResults};
+ return {...vial,compoundName:String(inputs.vialCompoundName??'').trim()||'Compound',expiryDate,vialAmount,vialConversionWithVolume,...extra,vialVolumeText,vialSummary,protocol:protocol.text,protocolPreview:preview,protocolMessage:protocol.message,stageResults:protocol.stageResults};
 }
 function formatVialLayer(layer,text){
  if(!text)return '';
@@ -2800,6 +2818,7 @@ function appendVialResult(container,field,text){
  button.onclick=()=>{multiCanvasSelection=false;backgroundSelected=false;$('layerSearch').value='';studio.selected=layer.id;selection();$('layerEditorTitle').focus();};
  container.append(button);
 }
+let pendingProtocolText='';
 function refreshVialCalc(){
  const inputs=vialInputs(),values=vialLayerValues(inputs);
  $('vialProtocolOptions').hidden=!inputs.protocolEnabled;
@@ -2822,10 +2841,11 @@ function refreshVialCalc(){
  }
  updateVialLayerLinks(values,inputs);
 
- let changed=false;
+ let changed=pendingProtocolText!==values.protocolPreview;
+ pendingProtocolText=values.protocolPreview;
  for(const layer of studio.items.filter(isVialLayer)){
   const text=formatVialLayer(layer,values[layer.vialField]||'');
-  if(layer.vialField==='protocol')layer.clickGrid=grid;
+  if(layer.vialField==='protocol'&&layer.clickGrid!==grid){layer.clickGrid=grid;changed=true;}
   if(layer.text!==text){layer.text=text;changed=true;}
  }
  if(changed)selection();
@@ -2874,7 +2894,7 @@ function updateVialLayerLinks(values,inputs=vialInputs()){
   rounded?('Rounded down '+rounded+(rounded===1?' stage.':' stages.')+' Original inputs are unchanged.'):
   'All portions already have whole clicks. No rounding needed.';
  $('calcDateSummary').textContent=inputs.vialExpiryDate?'Expiry '+inputs.vialExpiryDate:inputs.vialReconstitutedAt?.slice(0,10)||'';
-  const protocolResult=$('vialProtocolResult');protocolResult.replaceChildren();appendVialResult(protocolResult,'protocol',values.protocol);if(values.protocolMessage)protocolResult.append(document.createTextNode('\n'+values.protocolMessage));
+  const protocolResult=$('vialProtocolResult');protocolResult.replaceChildren();appendVialResult(protocolResult,'protocol',values.protocol||values.protocolPreview);if(values.protocolMessage)protocolResult.append(document.createTextNode('\n'+values.protocolMessage));
  const message=!values.concentration?'Enter a positive vial amount and final volume.':
   values.capacityMessage||(inputs.vialTarget&&!values.sample?'Enter a positive target amount no greater than the vial amount.':'');
  const conversionFields=['sample',...vialExtraTargets.map(([i])=>'sample'+i)];
@@ -2909,10 +2929,12 @@ function updateVialLayerLinks(values,inputs=vialInputs()){
  $('vialBothLayers').disabled=!values.concentration||!values.sample||(added('concentration')&&added('sample'));
  const inGrid=$('protocolLayout').value==='grid';
  $('vialProtocolLayer').hidden=inGrid;
- $('vialProtocolLayer').disabled=!values.protocol||added('protocol');
- $('vialGridLayer').textContent=added('protocol')?'Switch to grid':'Add grid layer';
+ const pending=!!values.protocolPreview;
+ $('vialProtocolLayer').textContent=pending?'Add schedule preview':'Add protocol layer';
+ $('vialProtocolLayer').disabled=(!values.protocol&&!pending)||added('protocol');
+ $('vialGridLayer').textContent=added('protocol')?'Switch to grid':pending?'Add grid preview':'Add grid layer';
  $('vialGridLayer').hidden=inGrid&&added('protocol');
- $('vialGridLayer').disabled=inGrid&&!values.protocol;
+ $('vialGridLayer').disabled=inGrid&&!values.protocol&&!pending;
  for(const [id,field] of [['vialConcentrationLayer','concentration'],['vialSummaryLayer','vialSummary'],['vialSampleLayer','sample']])$(id).hidden=added(field);
  $('vialBothLayers').hidden=added('concentration')||added('sample');
  $('vialProtocolLayer').hidden=inGrid||added('protocol');
@@ -2980,7 +3002,7 @@ function addVialLayers(fields,style={},record=true){
  if(batch.running)return;
  if(batch.original)restoreBatch();
  const values=vialLayerValues(vialInputs());
- const additions=fields.filter(field=>values[field]&&!studio.items.some(layer=>isVialLayer(layer)&&layer.vialField===field));
+ const additions=fields.filter(field=>(values[field]||(field==='protocol'&&values.protocolPreview))&&!studio.items.some(layer=>isVialLayer(layer)&&layer.vialField===field));
  if(!additions.length)return;
  if(record)recordLayerEdit();
  if(additions.includes('concentration'))$('vialShowConcentration').checked=true;
@@ -2991,7 +3013,7 @@ function addVialLayers(fields,style={},record=true){
   if(field==='protocol'&&$('protocolLayout').value==='grid'){
    const d=dims();
    layer.clickGrid=true;
-   layer.h=Math.min(86,layer.w*d.w_px/d.h_px*values.protocol.split('\n').length/8);
+   layer.h=Math.min(86,layer.w*d.w_px/d.h_px*(values.protocol||values.protocolPreview).split('\n').length/8);
   }
   layer.text=formatVialLayer(layer,values[field]);
   add('text',layer,false);
