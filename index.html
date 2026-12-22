@@ -136,7 +136,7 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <button id="vialSummaryLayer" type="button" class="secondary" disabled>Add vial amount / volume layer</button>
 
 </details>
-<details class="calc-section"><summary>Conversion <span id="calcTargetSummary"></span></summary><div><label for="vialTarget">Target amount (optional)</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget" type="number" min="0" step="any"><select id="vialTargetUnit" aria-label="Target amount (optional) unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
+<details class="calc-section" id="calcConversionSection"><summary>Conversion <span id="calcTargetSummary"></span></summary><div><label for="vialTarget">Target amount (optional)</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget" type="number" min="0" step="any"><select id="vialTargetUnit" aria-label="Target amount (optional) unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
 <label for="targetMeasure">Target output</label>
 <select id="targetMeasure"><option value="units">Units (U-100)</option><option value="clicks">Clicks</option></select>
 <div id="targetClickProfile" hidden>
@@ -161,6 +161,7 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <details class="calc-section" id="calcProtocolSection"><summary>Protocol <span id="calcProtocolSummary">Off</span></summary>
 <label><input id="vialProtocolEnabled" type="checkbox" style="width:auto"> Enable Protocol</label>
 <div id="vialProtocolOptions" hidden>
+<small>Protocol hides Conversion. Turn off Protocol to restore your previous conversion settings.</small>
 <label><input id="vialShowProtocol" type="checkbox" checked style="width:auto"> Show protocol on label</label>
 <div class="grid">
 <div><label for="protocolLayout">Protocol layout</label><select id="protocolLayout"><option value="schedule">Schedule</option><option value="grid">Grid</option></select></div>
@@ -1593,6 +1594,10 @@ if(['qr','square','circle'].includes(el.type)){const d=dims();el.h=el.w*d.w_px/d
   if(key==='hidden'){
    toggle.innerHTML=icon;
    toggle.title=layerVisible(el)?'Hide layer':'Show layer';
+   if(calcVisibilityControl(el)==='vialShowConversion'&&$('vialProtocolEnabled').checked)
+    toggle.title='Show conversion and turn off Protocol';
+   if(calcVisibilityControl(el)==='vialShowProtocol'&&!$('vialProtocolEnabled').checked)
+    toggle.title='Enable Protocol and hide Conversion';
   }else{
    toggle.textContent=icon;
    toggle.title=label;
@@ -2526,12 +2531,14 @@ function toggleLayerVisibility(layer){
  }
  $(control).checked=show||($(control).checked&&related.some(item=>!item.hidden));
  if(show&&control==='vialShowProtocol')$('vialProtocolEnabled').checked=true;
+ if(show&&control==='vialShowConversion')$('vialProtocolEnabled').checked=false;
  lastVialInputs=vialInputs();
  refreshVialCalc();
 }
 function layerVisible(layer){
  if(layer.hidden)return false;
  const control=calcVisibilityControl(layer);
+ if(control==='vialShowConversion'&&$('vialProtocolEnabled').checked)return false;
  return (!control||$(control).checked)&&(control!=='vialShowProtocol'||$('vialProtocolEnabled').checked);
 }
 
@@ -2821,6 +2828,7 @@ function appendVialResult(container,field,text){
 let pendingProtocolText='';
 function refreshVialCalc(){
  const inputs=vialInputs(),values=vialLayerValues(inputs);
+ $('calcConversionSection').hidden=inputs.protocolEnabled;
  $('vialProtocolOptions').hidden=!inputs.protocolEnabled;
  const grid=inputs.protocolLayout==='grid';
  const clicks=inputs.protocolMeasure==='clicks';
@@ -2871,7 +2879,7 @@ for(const id of vialControls)$(id).addEventListener('input',()=>{
    selection();
   }
  }
- if(vialVisibilityIds.includes(id))selection();
+ if(vialVisibilityIds.includes(id)||id==='vialProtocolEnabled')selection();
 });
 function updateVialLayerLinks(values,inputs=vialInputs()){
  values??=vialLayerValues(inputs);
