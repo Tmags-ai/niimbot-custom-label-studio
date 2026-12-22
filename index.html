@@ -121,13 +121,22 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <small>Check Include “Concentration” to add and show the concentration layer automatically. Uncheck it to remove the word; use Show concentration to hide the entire layer. New layers use available label space. Packed templates make room automatically; you can move or resize the new layer.</small>
 </details>
 <details open class="advanced"><summary>Conversion</summary><div><label for="vialTarget">Target amount (optional)</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget" type="number" min="0" step="any"><select id="vialTargetUnit" aria-label="Target amount (optional) unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
+<label for="targetMeasure">Target output</label>
+<select id="targetMeasure"><option value="units">Units (U-100)</option><option value="clicks">Clicks</option></select>
+<div id="targetClickProfile" hidden>
+<label><input id="targetClickConfirmed" type="checkbox" style="width:auto"> I verified this pen delivers 0.01 mL per click (one U-100 syringe unit).</label>
+<label><input id="targetFloorClicks" type="checkbox" style="width:auto"> Round fractional clicks down and show the corresponding mass</label>
+<small>This lowers the amount shown. Review each change before printing. Below one click, rounding cannot produce a printable whole-click value. With rounding off, fractional values are shown as calculated references.</small>
+<label><input id="targetBreakdown" type="checkbox" style="width:auto"> Show totals above 60 as a sum (60 + remainder). Use only if this matches your approved plan and pen instructions.</label>
+<small>3 mL cartridge · 300 units when full · 60 units per dial. Remaining volume is not tracked. Do not use this profile for U-300 or a pen whose instructions prohibit counting clicks.</small>
+</div>
 <div id="vialTarget2Control" hidden><label for="vialTarget2">Second target amount</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget2" type="number" min="0" step="any"><select id="vialTarget2Unit" aria-label="Second target amount unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
 <div id="vialTarget3Control" hidden><label for="vialTarget3">Third target amount</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget3" type="number" min="0" step="any"><select id="vialTarget3Unit" aria-label="Third target amount unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
 <div id="vialTarget4Control" hidden><label for="vialTarget4">Fourth target amount</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input id="vialTarget4" type="number" min="0" step="any"><select id="vialTarget4Unit" aria-label="Fourth target amount unit"><option value="mg">mg</option><option value="mcg">mcg</option></select></div></div>
 <p id="vialResult" role="status" class="hint"></p>
 <fieldset style="margin:10px 0;border:1px solid #41516c;border-radius:8px">
 <legend>Show on label</legend>
-<label><input id="vialShowConversion" type="checkbox" checked style="width:auto"> U-100 conversion</label>
+<label><input id="vialShowConversion" type="checkbox" checked style="width:auto"> <span id="targetOutputCaption">U-100 conversion</span></label>
 <label><input id="vialShowProtocol" type="checkbox" checked style="width:auto"> Protocol</label>
 </fieldset>
 <button id="vialSampleLayer" type="button" class="secondary" disabled>Add U-100 conversion layer</button>
@@ -483,6 +492,8 @@ function customPrintSource(mono,color){
 function validateCustomPrint(mono,color){
  if(projectLoading)throw Error('Wait for the project artwork to finish loading.');
  validateImageArtwork();
+ if($('targetMeasure').value==='clicks'&&studio.items.some(el=>isTargetField(el.vialField)&&layerVisible(el)&&!el.text))
+  throw Error('Check the target amount and click settings in Vial Calc before printing.');
  if($('protocolMeasure').value==='clicks'&&studio.items.some(el=>el.vialField==='protocol'&&layerVisible(el)&&!el.text))
   throw Error('Check the click settings in Vial Calc before printing.');
  if(hasImportedRibbonComposition()){
@@ -2151,7 +2162,7 @@ const vialExtraTargets=[[2,'Second'],[3,'Third'],[4,'Fourth']];
 const vialInputIds=['vialCompoundName','vialReconstitutedAt','vialExpiryDate','vialMass','vialVolume','vialTarget',...vialExtraTargets.map(([i])=>'vialTarget'+i),...vialProtocolRows.flat()];
 const vialVisibilityIds=['vialIncludeConcentrationLabel','vialShowConcentration','vialShowConversion','vialShowProtocol','vialShowReconstituted','vialShowReconstitutedTime','vialShowExpiry'];
 const vialAmountUnitIds=['vialTargetUnit',...vialExtraTargets.map(([i])=>'vialTarget'+i+'Unit'),...vialProtocolRows.map((_,i)=>'vialProtocolUnit'+(i+1))];
-const vialControls=['vialSummaryPen',...vialInputIds,...vialAmountUnitIds,...vialVisibilityIds,...vialProtocolDayIds.flat(),'floorClicks','penBreakdown','clickScaleConfirmed','protocolLayout','protocolMeasure','protocolDuration','vialProtocolEnabled'];
+const vialControls=['targetMeasure','targetClickConfirmed','targetFloorClicks','targetBreakdown','vialSummaryPen',...vialInputIds,...vialAmountUnitIds,...vialVisibilityIds,...vialProtocolDayIds.flat(),'floorClicks','penBreakdown','clickScaleConfirmed','protocolLayout','protocolMeasure','protocolDuration','vialProtocolEnabled'];
 const vialLayerTypes=[['compoundName','Compound name'],['expiryDate','Expiry date'],['concentration','Concentration'],['sample','U-100 conversion'],...vialExtraTargets.map(([i,name])=>['sample'+i,name+' U-100 conversion']),['vialVolumeText','Vial volume'],['vialSummary','Vial amount and volume'],['vialAmount','Vial amount'],['vialConversionWithVolume','Conversion and vial volume'],['protocol','Protocol']];
 function isVialLayer(layer){
  return layer.type==='text'&&vialLayerTypes.some(([field])=>field===layer.vialField);
@@ -2327,6 +2338,10 @@ function vialInputs(){
   protocolDays:vialProtocolDayIds.map(ids=>vialWeekdays.filter((_,i)=>$(ids[i]).checked)),
   protocolLayout:$('protocolLayout').value,
   protocolMeasure:$('protocolMeasure').value,
+  targetMeasure:$('targetMeasure').value,
+  targetClickConfirmed:$('targetClickConfirmed').checked,
+  targetFloorClicks:$('targetFloorClicks').checked,
+  targetBreakdown:$('targetBreakdown').checked,
   floorClicks:$('floorClicks').checked,
   penBreakdown:$('penBreakdown').checked,
   clickScaleConfirmed:$('clickScaleConfirmed').checked,
@@ -2341,6 +2356,8 @@ function restoreVialInputs(values){
  $('protocolLayout').value=values?.protocolLayout==='grid'?'grid':'schedule';
  const legacyGrid=values?.protocolLayout==='grid'&&!values.protocolMeasure;
  $('protocolMeasure').value=legacyGrid||values?.protocolMeasure==='clicks'?'clicks':'units';
+ $('targetMeasure').value=values?.targetMeasure==='clicks'?'clicks':'units';
+ for(const id of ['targetClickConfirmed','targetFloorClicks','targetBreakdown'])$(id).checked=values?.[id]===true;
  $('protocolDuration').checked=values?.protocolDuration!==false;
  $('floorClicks').checked=values?.floorClicks===true;
  $('penBreakdown').checked=values?.penBreakdown===true;
@@ -2384,6 +2401,58 @@ function calculateVial({vialMass,vialVolume,vialTarget,vialTargetUnit}){
   capacityMessage:exceedsCapacity?format(units)+' units exceeds a 100-unit syringe’s capacity.':''
  };
 }
+function isTargetField(field){return /^sample[2-4]?$/.test(field)||field==='vialConversionWithVolume';}
+function clickResult(inputs,conversion,amount,unit,grid,name,warnings){
+   const format=value=>Number(value.toPrecision(6));
+   const unitsPerMg=unit==='mcg'?1000:1;
+   let perDayMg=amount/unitsPerMg,massText=format(amount)+unit,countText='';
+   const raw=conversion?.rawUnitCount;
+   if(raw==null)return {error:warnings.join('\n')||'Check the vial amount and volume.'};
+   const count=Math.floor(raw+Number.EPSILON*Math.max(1,raw)*8);
+   if(raw>300+1e-10)return {error:name+' exceeds the full 3 mL cartridge capacity (300 units).'};
+   const fractional=Math.abs(raw-count)>8*Number.EPSILON*Math.max(1,raw);
+   if(fractional&&!inputs.floorClicks){
+    countText=Number(raw.toPrecision(12))+' Clicks';
+    warnings.push(name+' has a fractional click count. Shown for reference. The pen requires whole clicks.');
+   }else{
+    if(count<1)return {error:name+' is below one click. Cannot create a zero-click label.'};
+    if(fractional){
+     perDayMg=count/100*(Number(inputs.vialMass)/Number(inputs.vialVolume));
+     const adjusted=format(perDayMg*unitsPerMg)+unit;
+     if(adjusted===massText)return {error:name+' needs more precision to show the reduced amount.'};
+     warnings.push(name+' rounded down from '+Number(raw.toPrecision(12))+' to '+count+' clicks. Mass changed from '+massText+' to '+adjusted+' per portion. Review before printing.');
+     massText=adjusted;
+    }
+    countText=count+(count===1?' Click':' Clicks');
+    if(count>60){
+     warnings.push(name+': '+count+' total exceeds one dial setting. Check the pen instructions and remaining volume.');
+     if(inputs.penBreakdown){
+      const parts=Array(Math.floor(count/60)).fill(60);
+      if(count%60)parts.push(count%60);
+      countText=parts.join(' + ')+' Clicks';
+     }else if(!grid)countText=count+' Clicks (60 max/dial)';
+    }
+   }
+   return {massText,countText,adjustedMg:fractional&&inputs.floorClicks?perDayMg:null};
+}
+function calculateTarget(inputs){
+ const vial=calculateVial(inputs);
+ if(inputs.targetMeasure!=='clicks')return vial;
+ const unit=inputs.vialTargetUnit==='mcg'?'mcg':'mg';
+ const amount=Number(inputs.vialTarget);
+ const warnings=[];
+ let sample='',message='';
+ if(!inputs.targetClickConfirmed)message='Confirm the pen scale under Target output to calculate clicks.';
+ else if(inputs.vialTarget&&vial.concentration){
+  if(vial.rawUnitCount==null)message='Enter a positive target amount no greater than the vial amount.';
+  else{
+   const result=clickResult({vialMass:inputs.vialMass,vialVolume:inputs.vialVolume,floorClicks:inputs.targetFloorClicks,penBreakdown:inputs.targetBreakdown},vial,amount,unit,false,'Target',warnings);
+   if(!result.error)sample=result.massText.slice(0,-unit.length)+' '+unit+' = '+result.countText;
+   message=result.error||warnings.join(' ');
+  }
+ }
+ return {...vial,sample,capacityMessage:message};
+}
 function calculateVialProtocol(inputs,concentration){
  if(!inputs.protocolEnabled)return {text:'',message:''};
  const grid=inputs.protocolLayout==='grid',clicks=inputs.protocolMeasure==='clicks';
@@ -2419,33 +2488,13 @@ function calculateVialProtocol(inputs,concentration){
   let massText=format(perDay)+unit;
   let countText='';
   if(clicks){
-   const raw=conversion?.rawUnitCount;
-   if(raw==null)return {text:'',message:warnings.join('\n')||'Check the vial amount and volume.'};
-   const count=whole(raw);
-   if(raw>300+1e-10)return {text:'',message:'Stage '+stage+' exceeds the full 3 mL cartridge capacity (300 units).'};
-   const fractional=Math.abs(raw-count)>8*Number.EPSILON*Math.max(1,raw);
-   if(fractional&&!inputs.floorClicks){
-    countText=Number(raw.toPrecision(12))+' Clicks';
-    warnings.push('Stage '+stage+' has a fractional click count. Shown for reference. The pen requires whole clicks.');
-   }else{
-    if(count<1)return {text:'',message:'Stage '+stage+' is below one click. Cannot create a zero-click label.'};
-    if(fractional){
-     perDayMg=count/100*(Number(inputs.vialMass)/Number(inputs.vialVolume));
-     mg=perDayMg*Math.max(1,days.length);
-     const adjusted=format(perDayMg*unitsPerMg)+unit;
-     if(adjusted===massText)return {text:'',message:'Stage '+stage+' needs more precision to show the reduced amount.'};
-     warnings.push('Stage '+stage+' rounded down from '+Number(raw.toPrecision(12))+' to '+count+' clicks. Mass changed from '+massText+' to '+adjusted+' per portion. Review before printing.');
-     massText=adjusted;
-    }
-    countText=count+(count===1?' Click':' Clicks');
-    if(count>60){
-     warnings.push('Stage '+stage+': '+count+' total exceeds one dial setting. Check the pen instructions and remaining volume.');
-     if(inputs.penBreakdown){
-      const parts=Array(Math.floor(count/60)).fill(60);
-      if(count%60)parts.push(count%60);
-      countText=parts.join(' + ')+' Clicks';
-     }else if(!grid)countText=count+' Clicks (60 max/dial)';
-    }
+   const result=clickResult(inputs,conversion,perDay,unit,grid,'Stage '+stage,warnings);
+   if(result.error)return {text:'',message:result.error};
+   massText=result.massText;
+   countText=result.countText;
+   if(result.adjustedMg!=null){
+    perDayMg=result.adjustedMg;
+    mg=perDayMg*Math.max(1,days.length);
    }
   }
   if(grid){
@@ -2494,13 +2543,13 @@ function calculateVialProtocol(inputs,concentration){
 function vialLayerValues(inputs){
  const expiry=inputs.vialExpiryDate?new Date(inputs.vialExpiryDate+'T12:00:00'):null;
  const expiryDate=expiry&&Number.isFinite(expiry.getTime())?reconstitutedLayerText(expiry).reconstitutedDate:'';
- const vial=calculateVial(inputs);
+ const vial=calculateTarget(inputs);
  const protocol=calculateVialProtocol(inputs,vial.concentration);
  const extra={};
  for(const [i] of vialExtraTargets){
-  const target=inputs['vialTarget'+i],conversion=calculateVial({...inputs,vialTarget:target,vialTargetUnit:inputs['vialTarget'+i+'Unit']});
+  const target=inputs['vialTarget'+i],conversion=calculateTarget({...inputs,vialTarget:target,vialTargetUnit:inputs['vialTarget'+i+'Unit']});
   extra['sample'+i]=conversion.sample;
-  extra['targetMessage'+i]=target&&vial.concentration&&!conversion.sample
+  extra['targetMessage'+i]=target&&vial.concentration&&(conversion.capacityMessage||!conversion.sample)
    ? conversion.capacityMessage||'Enter a positive amount no greater than the vial amount.':'';
  }
  const volume=Number(inputs.vialVolume);
@@ -2554,6 +2603,10 @@ function refreshVialCalc(){
  const grid=inputs.protocolLayout==='grid';
  const clicks=inputs.protocolMeasure==='clicks';
  $('clickProfile').hidden=!clicks;
+ const targetClicks=inputs.targetMeasure==='clicks';
+ $('targetClickProfile').hidden=!targetClicks;
+ $('targetOutputCaption').textContent=targetClicks?'Click conversion':'U-100 conversion';
+ $('vialSampleLayer').textContent=targetClicks?'Add click conversion layer':'Add U-100 conversion layer';
  $('durationOptions').hidden=grid;
  $('durationHint').hidden=!inputs.protocolDuration;
  $('durationHint').textContent=clicks?'Leave weeks blank to show clicks without a duration. For the final stage, select weekdays and leave weeks blank to estimate coverage.':'Enter 0 weeks for compact text. Leave the final split stage’s weeks blank to estimate coverage.';
@@ -2576,7 +2629,7 @@ function refreshVialCalc(){
  const summaryResult=$('vialSummaryResult');summaryResult.replaceChildren();
  const summaryLayer=studio.items.find(layer=>layer.vialField==='vialSummary')||{vialField:'vialSummary'};
  appendVialResult(summaryResult,'vialSummary',formatVialLayer(summaryLayer,values.vialSummary));
- const conversionResult=$('vialResult');conversionResult.replaceChildren();for(const field of conversionFields)if(values[field])appendVialResult(conversionResult,field,values[field]+' (U-100)');
+ const conversionResult=$('vialResult');conversionResult.replaceChildren();for(const field of conversionFields)if(values[field])appendVialResult(conversionResult,field,values[field]+(targetClicks?'':' (U-100)'));
  conversionResult.append(document.createTextNode([message,...extraMessages].filter(Boolean).join(' · ')));
  updateVialLayerLinks();
  let changed=false;
@@ -2633,7 +2686,8 @@ function updateVialLayerLinks(){
  $('vialGridLayer').textContent=added('protocol')?'Switch to grid':'Add grid layer';
  $('vialGridLayer').hidden=inGrid&&added('protocol');
  $('vialGridLayer').disabled=inGrid&&!values.protocol;
- for(const [field,label] of vialLayerTypes){
+ for(const [field,baseLabel] of vialLayerTypes){
+  const label=$('targetMeasure').value==='clicks'?baseLabel.replace('U-100 conversion','Click conversion'):baseLabel;
   const layer=studio.items.find(item=>isVialLayer(item)&&item.vialField===field);
   if(!layer)continue;
   const row=document.createElement('div'),button=document.createElement('button');
