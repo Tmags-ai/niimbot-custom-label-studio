@@ -141,6 +141,8 @@ aria-label="Support development with a voluntary donation">☕ Support Developme
 <label><input id="vialShowConcentration" type="checkbox" style="width:auto"> Show concentration on label</label>
 <label><input id="vialIncludeConcentrationLabel" type="checkbox" style="width:auto"> Include “Concentration” on label</label>
 <label><input id="vialSummaryPen" type="checkbox" style="width:auto"> Include “Pen” in amount / volume layer</label>
+<label><input id="vialShowAmount" type="checkbox" style="width:auto"> MG only <span id="vialAmountPreview"></span></label>
+<small>Check to add or show the vial amount without volume. Uncheck to hide it.</small>
 <p class="calc-result hint" id="vialSummaryResult"></p>
 <button id="vialSummaryLayer" type="button" class="secondary" disabled>Add vial amount / volume layer</button>
 
@@ -2544,7 +2546,7 @@ const vialProtocolDayIds=vialProtocolRows.map((_,i)=>vialWeekdays.map(day=>'vial
 const vialExtraTargets=[[2,'Second'],[3,'Third'],[4,'Fourth']];
 
 const vialInputIds=['vialCompoundName','vialBatchNumber','vialReconstitutedAt','vialExpiryDate','vialMass','vialVolume','vialTarget',...vialExtraTargets.map(([i])=>'vialTarget'+i),...vialProtocolRows.flat()];
-const vialVisibilityIds=['vialShowBatch','vialIncludeConcentrationLabel','vialShowConcentration','vialShowConversion','vialShowProtocol','vialShowReconstituted','vialShowReconstitutedTime','vialShowExpiry'];
+const vialVisibilityIds=['vialShowAmount','vialShowBatch','vialIncludeConcentrationLabel','vialShowConcentration','vialShowConversion','vialShowProtocol','vialShowReconstituted','vialShowReconstitutedTime','vialShowExpiry'];
 const vialAmountUnitIds=['vialTargetUnit',...vialExtraTargets.map(([i])=>'vialTarget'+i+'Unit'),...vialProtocolRows.map((_,i)=>'vialProtocolUnit'+(i+1))];
 const vialControls=['targetMeasure','targetClickConfirmed','targetFloorClicks','targetBreakdown','vialSummaryPen',...vialInputIds,...vialAmountUnitIds,...vialVisibilityIds,...vialProtocolDayIds.flat(),'floorClicks','penBreakdown','clickScaleConfirmed','protocolLayout','scheduleLines','protocolMeasure','protocolDuration','vialProtocolEnabled'];
 const vialLayerTypes=[['compoundName','Compound name'],['batchNumber','Batch number'],['expiryDate','Expiry date'],['concentration','Concentration'],['sample','U-100 conversion'],...vialExtraTargets.map(([i,name])=>['sample'+i,name+' U-100 conversion']),['vialVolumeText','Vial volume'],['vialSummary','Vial amount and volume'],['vialAmount','Vial amount'],['vialConversionWithVolume','Conversion and vial volume'],['protocol','Protocol']];
@@ -2707,7 +2709,7 @@ function calcVisibilityControl(layer){
  if(isReconstitutedLayer(layer))return 'vialShowReconstituted';
  if(!isVialLayer(layer))return null;
  if(isTargetField(layer.vialField))return 'vialShowConversion';
- return ({batchNumber:'vialShowBatch',expiryDate:'vialShowExpiry',concentration:'vialShowConcentration',protocol:'vialShowProtocol'})[layer.vialField]||null;
+ return ({vialAmount:'vialShowAmount',batchNumber:'vialShowBatch',expiryDate:'vialShowExpiry',concentration:'vialShowConcentration',protocol:'vialShowProtocol'})[layer.vialField]||null;
 }
 function toggleLayerVisibility(layer){
  const control=calcVisibilityControl(layer),show=!layerVisible(layer);
@@ -2776,6 +2778,7 @@ function restoreVialInputs(values){
   ids.forEach((id,i)=>{$(id).checked=Array.isArray(selected)&&selected.includes(vialWeekdays[i]);});
  });
  for(const id of vialVisibilityIds)$(id).checked=values?.[id]!==false;
+ $('vialShowAmount').checked=values?.vialShowAmount??studio.items.some(layer=>layer.vialField==='vialAmount'&&!layer.hidden);
  if(!studio.items.some(layer=>layer.vialField==='concentration')){
   $('vialIncludeConcentrationLabel').checked=false;
   $('vialShowConcentration').checked=false;
@@ -3067,6 +3070,9 @@ for(const id of vialControls)$(id).addEventListener('input',()=>{
  if(vialVisibilityIds.includes(id)&&$(id).checked){
   for(const item of studio.items)if(calcVisibilityControl(item)===id)item.hidden=false;
  }
+ if(id==='vialShowAmount'&&$(id).checked){
+  addVialLayers(['vialAmount'],{name:'MG only',vialStyle:'amount-lowercase',wrap:false},false);
+ }
  if(id==='scheduleLines'){
   for(const layer of studio.items.filter(item=>item.vialField==='protocol')){
    layer.bold=true;
@@ -3161,6 +3167,10 @@ function updateVialLayerLinks(values,inputs=vialInputs()){
  $('vialProtocolLayer').hidden=inGrid||added('protocol');
  $('vialBatchLayer').textContent=added('batchNumber')?'Select batch number layer':'Add batch number layer';
  $('vialBatchLayer').disabled=!values.batchNumber&&!added('batchNumber');
+ const amountLayer=studio.items.find(layer=>isVialLayer(layer)&&layer.vialField==='vialAmount');
+ $('vialAmountPreview').textContent=formatVialLayer(amountLayer||{vialStyle:'amount-lowercase'},values.vialAmount);
+ $('vialShowAmount').disabled=!amountLayer&&!values.vialAmount;
+ if(!amountLayer)$('vialShowAmount').checked=false;
  $('vialShowBatch').closest('label').hidden=!added('batchNumber');
  $('vialExpiryLayer').textContent=added('expiryDate')?'Select expiry date layer':'Add expiry date layer';
  $('vialExpiryLayer').disabled=!values.expiryDate&&!added('expiryDate');
@@ -3197,7 +3207,7 @@ function findTextPlacement(text,field){
   if(best&&!best.overlap)return {x:best.x,y:best.y,w,h,size,bold:true,wrap:false};
   if(best&&(!fallback||best.overlap<fallback.overlap))fallback=best;
  }
- if(field==='batchNumber'&&fallback)return {x:fallback.x,y:fallback.y,w:fallback.w,h:fallback.h,size:fallback.size,bold:true,wrap:false};
+ if(['batchNumber','vialAmount'].includes(field)&&fallback)return {x:fallback.x,y:fallback.y,w:fallback.w,h:fallback.h,size:fallback.size,bold:true,wrap:false};
  // Reserve a dedicated line on the dense pen chart without covering its content.
  const protocol=studio.items.find(layer=>layer.vialField==='protocol'&&layer.clickGrid);
  if(field==='concentration'&&String(projectName).toLowerCase()==='pen-with-chart-portrait.json'&&protocol&&anchor?.vialField==='vialSummary'&&protocol.y>34&&protocol.y<36&&protocol.h>18){
@@ -3234,7 +3244,7 @@ function addVialLayers(fields,style={},record=true){
  if(additions.includes('concentration'))$('vialShowConcentration').checked=true;
  for(const field of additions){
   const bounds=field==='compoundName'?{y:8,h:20}:field==='protocol'?{y:7,h:40}:{y:field==='vialSummary'?34:field==='concentration'?55:72,h:15};
-  const placement=['concentration','batchNumber'].includes(field)?findTextPlacement(values[field],field):{};
+  const placement=['concentration','batchNumber','vialAmount'].includes(field)?findTextPlacement(field==='vialAmount'?formatVialLayer(style,values[field]):values[field],field):{};
   const layer={vialField:field,x:8,w:84,...bounds,...placement,align:'center',...style};
   if(field==='protocol'){
    layer.bold=true;
